@@ -783,36 +783,25 @@
       };
       actionsEl.appendChild(doneBtn);
 
-      // 하단 보조 버튼 2개 (다른 질문 / 패스권)
-      const subRow = document.createElement('div');
-      subRow.className = 'grid grid-cols-2 gap-2';
+      // 하단 패스권 버튼 (전원 답변 제외)
+      if (!isAllPlay) {
+        const passBtn = document.createElement('button');
+        const canPass = cur.passes > 0;
+        passBtn.className = canPass
+          ? 'w-full py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition'
+          : 'w-full py-2.5 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs sm:text-sm cursor-not-allowed';
+        passBtn.textContent = `🎫 패스권 쓰기 (남은 수량: ${cur.passes}장)`;
+        passBtn.disabled = !canPass;
+        passBtn.onclick = () => {
+          if (!canPass) return;
+          cur.passes -= 1;
+          closeModal('card-modal');
+          showToast(`🎫 ${cur.name}님이 패스권을 사용했어요!`);
+          finishTurn(false);
+        };
+        actionsEl.appendChild(passBtn);
+      }
 
-      const rerollBtn = document.createElement('button');
-      rerollBtn.className = 'py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition';
-      rerollBtn.textContent = '🔀 다른 질문 뽑기';
-      rerollBtn.onclick = () => {
-        const nextQ = drawQuestionByCategory(isAllPlay ? 'all' : q.cat);
-        showQuestionModal(nextQ, isAllPlay);
-      };
-      subRow.appendChild(rerollBtn);
-
-      const passBtn = document.createElement('button');
-      const canPass = !isAllPlay && cur.passes > 0;
-      passBtn.className = canPass
-        ? 'py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition'
-        : 'py-2.5 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs sm:text-sm cursor-not-allowed';
-      passBtn.textContent = isAllPlay ? '전원 답변은 패스 불가' : `🎫 패스권 쓰기 (${cur.passes}장)`;
-      passBtn.disabled = !canPass;
-      passBtn.onclick = () => {
-        if (!canPass) return;
-        cur.passes -= 1;
-        closeModal('card-modal');
-        showToast(`🎫 ${cur.name}님이 패스권을 사용했어요!`);
-        finishTurn(false);
-      };
-      subRow.appendChild(passBtn);
-
-      actionsEl.appendChild(subRow);
       openModal('card-modal');
     }
 
