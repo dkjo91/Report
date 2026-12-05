@@ -7,20 +7,31 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
     body {
       font-family: 'Noto Sans KR', sans-serif;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
 
-    /* 보드판 11x7 가로 직사각형 그리드 (32칸) */
+    /* 보드판: 남은 영역 비율에 따라 세로형(7x11) / 가로형(11x7) 자동 맞춤 */
     .board-grid {
       display: grid;
+      gap: 3px;
+    }
+
+    .board-portrait {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-rows: repeat(11, minmax(0, 1fr));
+    }
+
+    .board-landscape {
       grid-template-columns: repeat(11, minmax(0, 1fr));
       grid-template-rows: repeat(7, minmax(0, 1fr));
-      gap: 4px;
-      aspect-ratio: 11 / 7;
-      max-width: max(320px, calc((100dvh - 190px) * 11 / 7));
     }
 
     @media (min-width: 640px) {
@@ -36,8 +47,8 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      border-radius: 14px;
-      padding: 4px;
+      border-radius: 12px;
+      padding: 2px;
       min-width: 0;
       min-height: 0;
       overflow: hidden;
@@ -84,10 +95,10 @@
     }
   </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+<body class="bg-slate-900 text-slate-100 h-[100dvh] flex flex-col overflow-hidden">
 
   <!-- 상단 헤더 -->
-  <header class="w-full max-w-5xl mx-auto px-3 sm:px-4 pt-3 pb-2">
+  <header class="shrink-0 w-full max-w-5xl mx-auto px-2.5 sm:px-4 pt-2 sm:pt-3 pb-1 sm:pb-2">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <a href="./index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition">
@@ -136,9 +147,9 @@
   </header>
 
   <!-- 메인 보드 영역 -->
-  <main class="flex-1 w-full max-w-5xl mx-auto px-2 sm:px-4 py-2 flex items-center justify-center">
-    <div id="board" class="board-grid w-full">
-      <!-- 타일 20개 + 중앙 컨트롤 패널이 JS로 렌더링됩니다 -->
+  <main id="board-stage" class="flex-1 min-h-0 w-full max-w-5xl mx-auto px-2 sm:px-4 pb-2 pt-1 flex items-center justify-center overflow-hidden">
+    <div id="board" class="board-grid board-landscape">
+      <!-- 타일 32개 + 중앙 컨트롤 패널이 JS로 렌더링됩니다 -->
     </div>
   </main>
 
@@ -157,11 +168,11 @@
       <div class="mb-4">
         <label for="player-count-input" class="block text-xs font-bold text-slate-300 mb-2">참여 인원 (최대 20명)</label>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="adjustPlayerCount(-1)" class="w-11 h-11 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 text-lg font-black text-slate-200 transition active:scale-95">−</button>
+          <button type="button" onclick="adjustPlayerCount(-1)" class="w-11 h-11 flex-shrink-0 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 text-lg font-black text-slate-200 transition active:scale-95">−</button>
           <input id="player-count-input" type="text" inputmode="numeric" value="4"
             oninput="onPlayerCountInput(this)" onblur="onPlayerCountBlur(this)"
-            class="flex-1 h-11 px-3 rounded-xl bg-slate-900 border border-slate-700 text-center text-base font-black text-white outline-none focus:border-indigo-400" />
-          <button type="button" onclick="adjustPlayerCount(1)" class="w-11 h-11 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 text-lg font-black text-slate-200 transition active:scale-95">+</button>
+            class="flex-1 min-w-0 h-11 px-3 rounded-xl bg-slate-900 border border-slate-700 text-center text-base font-black text-white outline-none focus:border-indigo-400" />
+          <button type="button" onclick="adjustPlayerCount(1)" class="w-11 h-11 flex-shrink-0 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 text-lg font-black text-slate-200 transition active:scale-95">+</button>
         </div>
       </div>
 
@@ -346,10 +357,10 @@
     ];
 
     // =============================================
-    // 2. 보드판 32칸 정의 (시계 방향 외곽 11x7 직사각형)
+    // 2. 보드판 32칸 정의 (모바일 7x11 세로형 / 태블릿·PC 11x7 가로형)
     // =============================================
-    // 그리드 좌표 (row 1~7, col 1~11)
-    const TILE_COORDS = [
+    // 태블릿·PC 가로형 좌표 (row 1~7, col 1~11)
+    const TILE_COORDS_LANDSCAPE = [
       // 상단 (좌 -> 우, 11칸)
       [1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],
       // 우측 (상 -> 하, 5칸)
@@ -358,6 +369,18 @@
       [7,11],[7,10],[7,9],[7,8],[7,7],[7,6],[7,5],[7,4],[7,3],[7,2],[7,1],
       // 좌측 (하 -> 상, 5칸)
       [6,1],[5,1],[4,1],[3,1],[2,1]
+    ];
+
+    // 스마트폰 세로형 좌표 (row 1~11, col 1~7)
+    const TILE_COORDS_PORTRAIT = [
+      // 상단 (좌 -> 우, 7칸)
+      [1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],
+      // 우측 (상 -> 하, 9칸)
+      [2,7],[3,7],[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],
+      // 하단 (우 -> 좌, 7칸)
+      [11,7],[11,6],[11,5],[11,4],[11,3],[11,2],[11,1],
+      // 좌측 (하 -> 상, 9칸)
+      [10,1],[9,1],[8,1],[7,1],[6,1],[5,1],[4,1],[3,1],[2,1]
     ];
 
     const TILES = [
@@ -531,11 +554,14 @@
       isMoving = false;
       drawnIds = [];
       gameEnded = false;
+      diceBag = [];
+      lastDiceResult = 0;
+      sameDiceStreak = 0;
 
       document.getElementById('goal-badge').textContent = goalLaps === 0 ? '자유 모드' : `목표: ${goalLaps}바퀴`;
       closeModal('setup-modal');
-      renderBoard();
       renderPlayerBar();
+      renderBoard();
       updateCenterPanel();
       showToast(`${players[0].avatar} ${players[0].name}님부터 주사위를 굴려주세요!`);
     }
@@ -543,12 +569,51 @@
     // =============================================
     // 5. 보드 & 플레이어 UI 렌더링
     // =============================================
-    function renderBoard() {
+    let currentPortraitMode = false;
+
+    function getStageDimensions() {
+      const stage = document.getElementById('board-stage');
+      if (!stage) return { availW: window.innerWidth, availH: window.innerHeight, portrait: window.innerHeight > window.innerWidth };
+      const cs = getComputedStyle(stage);
+      const availW = Math.max(200, stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 6);
+      const availH = Math.max(200, stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 6);
+      return { availW, availH, portrait: availH > availW };
+    }
+
+    function fitBoardToStage() {
+      const board = document.getElementById('board');
+      if (!board) return;
+      const { availW, availH, portrait } = getStageDimensions();
+
+      if (portrait !== currentPortraitMode && players.length > 0) {
+        currentPortraitMode = portrait;
+        renderBoard(true);
+        updateCenterPanel();
+      } else {
+        currentPortraitMode = portrait;
+      }
+
+      board.classList.toggle('board-portrait', portrait);
+      board.classList.toggle('board-landscape', !portrait);
+
+      const ratio = portrait ? (7 / 11) : (11 / 7);
+      const w = Math.floor(Math.min(availW, availH * ratio));
+      const h = Math.floor(w / ratio);
+      board.style.width = `${w}px`;
+      board.style.height = `${h}px`;
+    }
+
+    function renderBoard(skipFit = false) {
       const board = document.getElementById('board');
       board.innerHTML = '';
+      const { portrait } = getStageDimensions();
+      currentPortraitMode = portrait;
+      board.classList.toggle('board-portrait', portrait);
+      board.classList.toggle('board-landscape', !portrait);
+      const coords = portrait ? TILE_COORDS_PORTRAIT : TILE_COORDS_LANDSCAPE;
 
       TILES.forEach((tile, idx) => {
-        const [row, col] = TILE_COORDS[idx];
+        const [row, col] = coords[idx];
         const el = document.createElement('div');
         el.id = `tile-${idx}`;
         el.className = `tile ${tile.bg} cursor-pointer`;
@@ -556,19 +621,19 @@
         el.style.gridColumn = col;
         el.onclick = () => showTilePlayers(idx);
         el.innerHTML = `
-          <span class="text-sm sm:text-xl leading-none">${tile.icon}</span>
-          <span class="text-[8px] sm:text-[11px] font-extrabold mt-0.5 leading-tight break-keep">${tile.label}</span>
-          <div id="tokens-${idx}" class="flex items-center justify-center mt-0.5 min-h-[18px] sm:min-h-[22px] max-w-full"></div>
+          <span class="text-xs sm:text-xl leading-none">${tile.icon}</span>
+          <span class="text-[8px] sm:text-[11px] font-extrabold mt-0.5 leading-none whitespace-nowrap">${tile.label}</span>
+          <div id="tokens-${idx}" class="flex items-center justify-center mt-0.5 min-h-[14px] sm:min-h-[22px] max-w-full"></div>
         `;
         board.appendChild(el);
       });
 
-      // 중앙 9x5 컨트롤 영역
+      // 중앙 컨트롤 영역 (세로형 5x9 / 가로형 9x5)
       const center = document.createElement('div');
       center.id = 'board-center';
-      center.style.gridRow = '2 / 7';
-      center.style.gridColumn = '2 / 11';
-      center.className = 'rounded-3xl bg-slate-800/90 border border-slate-700 p-3 sm:p-6 flex flex-col items-center justify-center text-center shadow-inner';
+      center.style.gridRow = portrait ? '2 / 11' : '2 / 7';
+      center.style.gridColumn = portrait ? '2 / 7' : '2 / 11';
+      center.className = 'rounded-2xl sm:rounded-3xl bg-slate-800/90 border border-slate-700 p-2.5 sm:p-6 flex flex-col items-center justify-center text-center shadow-inner';
       center.innerHTML = `
         <div id="turn-indicator" class="px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-xs sm:text-sm font-extrabold text-indigo-200 mb-2 sm:mb-3">
           차례
@@ -584,6 +649,7 @@
       board.appendChild(center);
 
       renderTokens();
+      if (!skipFit) fitBoardToStage();
     }
 
     function renderTokens(popPlayerId = -1) {
@@ -671,10 +737,12 @@
       const bar = document.getElementById('test-bar');
       const btn = document.getElementById('test-mode-btn');
       bar.classList.toggle('hidden', !isTestMode);
-      btn.className = isTestMode
-        ? 'px-2.5 py-1.5 rounded-full bg-amber-500 text-slate-950 border border-amber-300 text-xs font-black transition active:scale-95'
-        : 'px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-400 transition active:scale-95';
-      btn.textContent = isTestMode ? '🧪 테스트 ON' : '🧪 테스트';
+      if (btn) {
+        btn.className = isTestMode
+          ? 'px-2.5 py-1.5 rounded-full bg-amber-500 text-slate-950 border border-amber-300 text-xs font-black transition active:scale-95'
+          : 'px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-400 transition active:scale-95';
+        btn.textContent = isTestMode ? '🧪 테스트 ON' : '🧪 테스트';
+      }
 
       if (isTestMode) {
         const container = document.getElementById('test-chance-btns');
@@ -700,7 +768,7 @@
     function renderPlayerBar() {
       const bar = document.getElementById('player-bar');
       const cols = players.length <= 2 ? 'grid-cols-2' : players.length === 3 ? 'grid-cols-3' : players.length <= 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-4 md:grid-cols-5';
-      const scrollClass = players.length > 5 ? 'max-h-[116px] overflow-y-auto pr-1' : '';
+      const scrollClass = players.length > 4 ? 'max-h-[84px] sm:max-h-[112px] overflow-y-auto pr-1' : '';
       bar.className = `mt-2 grid ${cols} gap-1.5 sm:gap-2 ${scrollClass}`;
 
       bar.innerHTML = players.map((p, idx) => {
@@ -742,8 +810,64 @@
     }
 
     // =============================================
-    // 6. 주사위 굴리기 & 말 이동
+    // 6. 주사위 굴리기 & 말 이동 (암호학 난수 + 셔플 백 + 연속 중복 억제)
     // =============================================
+    let diceBag = [];
+    let lastDiceResult = 0;
+    let sameDiceStreak = 0;
+
+    function cryptoRandInt(maxExclusive) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return arr[0] % maxExclusive;
+      }
+      return Math.floor(Math.random() * maxExclusive);
+    }
+
+    function refillDiceBag() {
+      // 1~6을 2세트(12개) 넣고 Fisher-Yates 셔플 -> 편향 방지 및 자연스러운 분포
+      diceBag = [1, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 6];
+      for (let i = diceBag.length - 1; i > 0; i--) {
+        const j = cryptoRandInt(i + 1);
+        [diceBag[i], diceBag[j]] = [diceBag[j], diceBag[i]];
+      }
+    }
+
+    function drawFairDice() {
+      if (diceBag.length === 0) refillDiceBag();
+      let pickIdx = 0;
+      let candidate = diceBag[pickIdx];
+
+      // 직전 숫자와 같으면: 2연속 상태면 100% 교체(3연속 원천 차단), 1연속이어도 80% 확률로 다른 숫자로 교체
+      if (candidate === lastDiceResult) {
+        const mustAvoid = sameDiceStreak >= 2 || cryptoRandInt(100) < 80;
+        if (mustAvoid) {
+          const altIdx = diceBag.findIndex(v => v !== lastDiceResult);
+          if (altIdx !== -1) {
+            pickIdx = altIdx;
+            candidate = diceBag[pickIdx];
+          } else {
+            // 가방에 남은 게 전부 같은 숫자면 새로 섞어서 다른 숫자 선택
+            refillDiceBag();
+            pickIdx = diceBag.findIndex(v => v !== lastDiceResult);
+            if (pickIdx === -1) pickIdx = 0;
+            candidate = diceBag[pickIdx];
+          }
+        }
+      }
+
+      diceBag.splice(pickIdx, 1);
+
+      if (candidate === lastDiceResult) {
+        sameDiceStreak += 1;
+      } else {
+        lastDiceResult = candidate;
+        sameDiceStreak = 1;
+      }
+      return candidate;
+    }
+
     function rollDice() {
       if (isMoving || players.length === 0) return;
       isMoving = true;
@@ -753,14 +877,18 @@
       diceEl.classList.add('dice-rolling');
 
       let ticks = 0;
+      let prevAnimFace = -1;
       const rollInterval = setInterval(() => {
-        const r = Math.floor(Math.random() * 6);
+        // 애니메이션 중에는 매 틱마다 직전과 다른 눈이 보이도록 처리
+        let r = cryptoRandInt(6);
+        if (r === prevAnimFace) r = (r + 1 + cryptoRandInt(5)) % 6;
+        prevAnimFace = r;
         diceEl.textContent = DICE_FACES[r];
         ticks++;
         if (ticks >= 10) {
           clearInterval(rollInterval);
           diceEl.classList.remove('dice-rolling');
-          const result = Math.floor(Math.random() * 6) + 1;
+          const result = drawFairDice();
           diceEl.textContent = DICE_FACES[result - 1];
           document.getElementById('center-status').textContent = `${result}이(가) 나왔어요! ${result}칸 이동!`;
           movePlayerSteps(result);
@@ -884,7 +1012,7 @@
               }
             },
             {
-              label: isSame ? '😅 이번엔 넘어갈게요 (0점)' : `😅 쑥쓰럽군요 (${nextPlayer.name}님만 위로 +5점)`,
+              label: isSame ? '😅 이번엔 넘어갈게요 (0점)' : `😅 쑥스럽군요 (${nextPlayer.name}님만 위로 +5점)`,
               primary: false,
               onClick: () => {
                 if (!isSame) {
@@ -1340,9 +1468,18 @@
         .replace(/'/g, '&#39;');
     }
 
+    // 화면 크기/레이아웃 변경 시 남은 공간에 맞춰 보드 크기 자동 재계산 (스크롤 0 보장)
+    window.addEventListener('resize', () => {
+      fitBoardToStage();
+    });
+
     // 초기 실행
     window.onload = function() {
       renderPlayerInputs();
+      const stage = document.getElementById('board-stage');
+      if (stage && window.ResizeObserver) {
+        new ResizeObserver(() => fitBoardToStage()).observe(stage);
+      }
     };
   </script>
 </body>
