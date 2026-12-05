@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>나눔 보드게임</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* 보드판 6x6 그리드 */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-rows: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      aspect-ratio: 1 / 1;
+    }
+
+    @media (min-width: 640px) {
+      .board-grid {
+        gap: 8px;
+      }
+    }
+
+    .tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 14px;
+      padding: 4px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tile-active {
+      box-shadow: 0 0 0 3px #facc15, 0 0 20px rgba(250, 204, 21, 0.45);
+      transform: scale(1.04);
+      z-index: 10;
+    }
+
+    /* 주사위 흔들림 애니메이션 */
+    @keyframes diceShake {
+      0% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-16deg) scale(1.12); }
+      40% { transform: rotate(16deg) scale(1.12); }
+      60% { transform: rotate(-12deg) scale(1.08); }
+      80% { transform: rotate(12deg) scale(1.08); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .dice-rolling {
+      animation: diceShake 0.35s ease-in-out infinite;
+    }
+
+    @keyframes tokenPop {
+      0% { transform: scale(0.7) translateY(0); }
+      50% { transform: scale(1.25) translateY(-4px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .token-pop {
+      animation: tokenPop 0.28s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-pop {
+      animation: modalIn 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- 상단 헤더 -->
+  <header class="w-full max-w-4xl mx-auto px-3 sm:px-4 pt-3 pb-2">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition">
+          ← 목록
+        </a>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-500 text-white font-black text-base shadow-lg shadow-indigo-500/30">
+            🎲
+          </span>
+          <h1 class="text-base sm:text-xl font-black tracking-tight text-white">나눔 보드게임</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <span id="goal-badge" class="px-2.5 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300">
+          목표: 1바퀴
+        </span>
+        <button onclick="openModal('help-modal')" class="px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-indigo-300 transition active:scale-95">
+          게임 방법 💡
+        </button>
+        <button onclick="openSetupModal()" class="px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 transition active:scale-95">
+          새 게임 ↻
+        </button>
+      </div>
+    </div>
+
+    <!-- 플레이어 현황 바 -->
+    <div id="player-bar" class="mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+  </header>
+
+  <!-- 메인 보드 영역 -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-center">
+    <div id="board" class="board-grid w-full">
+      <!-- 타일 20개 + 중앙 컨트롤 패널이 JS로 렌더링됩니다 -->
+    </div>
+  </main>
+
+  <!-- 게임 시작 / 인원 설정 모달 -->
+  <div id="setup-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="modal-pop bg-slate-800 border border-slate-700 rounded-3xl max-w-md w-full p-6 text-slate-100 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="text-center mb-5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-3xl mb-3">
+          🎲
+        </div>
+        <h2 class="text-xl font-black text-white">나눔 보드게임 설정</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">주사위를 굴려 칸에 도착하면 질문에 답해요!</p>
+      </div>
+
+      <!-- 인원 수 선택 -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-300 mb-2">참여 인원 (2~6명)</label>
+        <div id="count-buttons" class="grid grid-cols-5 gap-2">
+          <button type="button" onclick="setPlayerCount(2)" data-cnt="2" class="cnt-btn py-2 rounded-xl text-sm font-bold bg-slate-900 border border-slate-700 text-slate-300">2명</button>
+          <button type="button" onclick="setPlayerCount(3)" data-cnt="3" class="cnt-btn py-2 rounded-xl text-sm font-bold bg-slate-900 border border-slate-700 text-slate-300">3명</button>
+          <button type="button" onclick="setPlayerCount(4)" data-cnt="4" class="cnt-btn py-2 rounded-xl text-sm font-bold bg-indigo-600 border border-indigo-400 text-white">4명</button>
+          <button type="button" onclick="setPlayerCount(5)" data-cnt="5" class="cnt-btn py-2 rounded-xl text-sm font-bold bg-slate-900 border border-slate-700 text-slate-300">5명</button>
+          <button type="button" onclick="setPlayerCount(6)" data-cnt="6" class="cnt-btn py-2 rounded-xl text-sm font-bold bg-slate-900 border border-slate-700 text-slate-300">6명</button>
+        </div>
+      </div>
+
+      <!-- 목표 바퀴 수 -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-300 mb-2">게임 방식</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="setGoalLaps(1)" data-lap="1" class="lap-btn py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 border border-indigo-400 text-white">1바퀴 완주</button>
+          <button type="button" onclick="setGoalLaps(2)" data-lap="2" class="lap-btn py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 border border-slate-700 text-slate-300">2바퀴 완주</button>
+          <button type="button" onclick="setGoalLaps(0)" data-lap="0" class="lap-btn py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 border border-slate-700 text-slate-300">자유 모드</button>
+        </div>
+      </div>
+
+      <!-- 플레이어 이름 입력 -->
+      <div class="mb-5">
+        <label class="block text-xs font-bold text-slate-300 mb-2">플레이어 이름</label>
+        <div id="player-inputs" class="space-y-2"></div>
+      </div>
+
+      <button onclick="startGame()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-black text-base shadow-lg shadow-indigo-600/30 transition active:scale-95">
+        게임 시작하기! 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- 질문 / 이벤트 카드 모달 -->
+  <div id="card-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div id="card-modal-box" class="modal-pop bg-white text-slate-900 border-4 border-indigo-500 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <span id="modal-badge" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-indigo-100 text-indigo-700">
+          ⚖️ 밸런스 게임
+        </span>
+        <span id="modal-player-tag" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+          🐶 플레이어 1 차례
+        </span>
+      </div>
+
+      <div class="py-4 text-center">
+        <p id="modal-title" class="text-xl sm:text-2xl font-black text-slate-900 leading-snug break-keep">
+          질문이 여기에 표시됩니다.
+        </p>
+        <p id="modal-tip" class="mt-4 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 inline-block px-4 py-2 rounded-2xl break-keep">
+          💡 꼬리 질문
+        </p>
+      </div>
+
+      <!-- 버튼 영역 -->
+      <div id="modal-actions" class="mt-5 flex flex-col gap-2"></div>
+    </div>
+  </div>
+
+  <!-- 게임 방법 모달 -->
+  <div id="help-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50" onclick="closeModal('help-modal')">
+    <div class="modal-pop bg-slate-800 border border-slate-700 rounded-3xl max-w-md w-full p-6 text-slate-100 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-white">💡 나눔 보드게임 방법</h3>
+        <button onclick="closeModal('help-modal')" class="w-8 h-8 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-sm text-slate-300 leading-relaxed">
+        <li class="p-3 rounded-2xl bg-slate-900/70">
+          <strong class="text-indigo-400 block mb-0.5">1. 주사위 굴리고 질문 나누기</strong>
+          자기 차례에 주사위(1~6)를 굴려 도착한 칸의 질문에 답하면 <strong>+10점</strong>을 얻습니다.
+        </li>
+        <li class="p-3 rounded-2xl bg-slate-900/70">
+          <strong class="text-amber-400 block mb-0.5">2. 특수 칸 이벤트</strong>
+          <strong>⚡ 찬스</strong>, <strong>🎤 전원답변</strong>, <strong>🎁 패스권 보너스</strong>, <strong>✨ 축복타임</strong> 칸에 걸리면 특별한 미션이 나와요!
+        </li>
+        <li class="p-3 rounded-2xl bg-slate-900/70">
+          <strong class="text-emerald-400 block mb-0.5">3. 패스권 활용</strong>
+          모두에게 기본 <strong>패스권 1장</strong>이 주어집니다. 대답하기 곤란한 질문에는 부담 없이 사용할 수 있어요.
+        </li>
+      </ul>
+      <button onclick="closeModal('help-modal')" class="mt-5 w-full py-3 rounded-xl bg-indigo-600 font-bold text-white">확인했어요!</button>
+    </div>
+  </div>
+
+  <!-- 완주 축하 모달 -->
+  <div id="win-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="modal-pop bg-slate-800 border-2 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center text-slate-100 shadow-2xl">
+      <div class="text-5xl mb-3">🏆</div>
+      <h2 id="win-title" class="text-2xl font-black text-amber-300 mb-2">완주 축하합니다!</h2>
+      <p id="win-subtitle" class="text-sm text-slate-300 mb-5">모두 솔직하게 나눠주어서 고마워요!</p>
+      <div id="win-ranking" class="space-y-2 text-left mb-6"></div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="continueFreePlay()" class="py-3 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold text-sm text-white">계속하기</button>
+        <button onclick="closeModal('win-modal'); openSetupModal();" class="py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm text-white">새 게임</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-800 border border-indigo-400 text-white px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap">
+    알림
+  </div>
+
+  <script>
+    // =============================================
+    // 1. 질문 데이터베이스 (나눔카드 36개 동일)
+    // =============================================
+    const QUESTIONS = [
+      // 1. 밸런스 게임 (balance)
+      { id: 1, cat: 'balance', catLabel: '⚖️ 밸런스 게임', color: 'amber', q: '평생 폭염 여름으로만 살기 vs 평생 한파 겨울로만 살기', tip: '하나, 둘, 셋 하면 동시에 골라보세요! 이유도 한마디씩!' },
+      { id: 2, cat: 'balance', catLabel: '⚖️ 밸런스 게임', color: 'amber', q: '10년 전 과거로 돌아가기 vs 10년 후 미래 잠깐 보고 오기', tip: '과거로 가고 싶은지, 미래의 내 모습이 더 궁금한지 나눠봐요!' },
+      { id: 3, cat: 'balance', catLabel: '⚖️ 밸런스 게임', color: 'amber', q: '한 달 동안 유튜브·인스타 금지 vs 한 달 동안 떡볶이·마라탕·치킨 금지', tip: '진짜 한 달 동안 참아야 한다면 어느 쪽이 더 힘들까요?' },
+      { id: 4, cat: 'balance', catLabel: '⚖️ 밸런스 게임', color: 'amber', q: '내 속마음이 머리 위에 자막으로 뜨기 vs 남들의 속마음이 내 귀에 다 들리기', tip: '상상만 해도 아찔하죠? 둘 중 덜 힘든 쪽을 골라보세요!' },
+      { id: 5, cat: 'balance', catLabel: '⚖️ 밸런스 게임', color: 'amber', q: '공부 안 해도 전교 1등 하는 두뇌 갖기 vs 처음 본 사람과도 5분 만에 친해지는 친화력 갖기', tip: '지금 나에게 더 탐나는 능력은 어느 쪽인가요?' },
+      { id: 6, cat: 'balance', catLabel: '⚖️ 밸런스 게임', color: 'amber', q: '절친이랑 졸업할 때까지 매년 같은 반 되기 vs 매년 새로운 친구들만 있는 반 되기', tip: '익숙한 편안함 vs 새로운 설렘, 나의 선택은?' },
+      { id: 7, cat: 'balance', catLabel: '⚖️ 밸런스 게임', color: 'amber', q: '주말 내내 집 밖으로 한 발짝도 안 나가기 vs 주말 내내 밖에서 친구들과 놀기', tip: '우리 모임의 집순이·집돌이(I)와 밖순이·밖돌이(E)를 찾아봐요!' },
+      { id: 8, cat: 'balance', catLabel: '⚖️ 밸런스 게임', color: 'amber', q: '평생 탄산음료 없이 치킨·피자 먹기 vs 평생 김치·단무지 없이 라면 먹기', tip: '절대 포기할 수 없는 단짝 메뉴 조합은 무엇인가요?' },
+      { id: 9, cat: 'balance', catLabel: '⚖️ 밸런스 게임', color: 'amber', q: '홍해가 갈라지는 성경 속 기적 직관하기 vs 예수님과 단둘이 카페에서 1시간 대화하기', tip: '웅장한 기적 체험 vs 따뜻한 일대일 대화, 어떤 순간을 원하나요?' },
+
+      // 2. 학교·일상 (school)
+      { id: 10, cat: 'school', catLabel: '🎒 학교·일상', color: 'emerald', q: '요즘 학교나 학원 생활에서 제일 에너지가 많이 빠지는 순간은 언제인가요?', tip: '서로 공감하고 응원해 주는 시간이에요.' },
+      { id: 11, cat: 'school', catLabel: '🎒 학교·일상', color: 'emerald', q: '최근 친구나 가족에게 들었던 말 중 가장 힘이 되었던 한마디는?', tip: '반대로 내가 해주고 싶은 말이 있다면?' },
+      { id: 12, cat: 'school', catLabel: '🎒 학교·일상', color: 'emerald', q: '요즘 나도 모르게 친구들과 나를 비교하며 위축되었던 적이 있나요?', tip: '성적, 외모, 인간관계 등 편하게 나눠요.' },
+      { id: 13, cat: 'school', catLabel: '🎒 학교·일상', color: 'emerald', q: '하루 중 스마트폰을 제일 많이 쓰는 시간대와 주로 하는 앱은 무엇인가요?', tip: '스크린타임 1위 앱을 공개해 볼까요?' },
+      { id: 14, cat: 'school', catLabel: '🎒 학교·일상', color: 'emerald', q: '중1 때의 나(또는 초등학생 때의 나)에게 지금 한마디 해줄 수 있다면?', tip: '고1 형·누나가 중1 후배에게 해주는 조언도 좋아요!' },
+      { id: 15, cat: 'school', catLabel: '🎒 학교·일상', color: 'emerald', q: '요즘 내가 은근히 관심 있거나 배워보고 싶은 취미·분야가 있나요?', tip: '운동, 악기, 그림, 코딩, 요리 등 무엇이든!' },
+      { id: 16, cat: 'school', catLabel: '🎒 학교·일상', color: 'emerald', q: '친구들 사이에서 말(욕설, 뒷담화 등) 때문에 고민되거나 불편했던 적이 있나요?', tip: '그럴 때 나는 어떻게 반응하는 편인가요?' },
+      { id: 17, cat: 'school', catLabel: '🎒 학교·일상', color: 'emerald', q: '미래에 어떤 어른(어떤 사람)이 되어 있으면 좋겠다는 상상을 해보나요?', tip: '직업이 아니어도 성품이나 모습으로 말해봐요.' },
+      { id: 18, cat: 'school', catLabel: '🎒 학교·일상', color: 'emerald', q: '요즘 내 머릿속을 가장 많이 차지하고 있는 고민 1순위는 무엇인가요?', tip: '다 같이 들어주고 공감해 줄게요.' },
+
+      // 3. 신앙·고민 (faith)
+      { id: 19, cat: 'faith', catLabel: '🙏 신앙·고민', color: 'indigo', q: '학교나 학원에서 내가 교회 다닌다는 사실을 밝히기 눈치 보였던 적이 있나요?', tip: '그때 어떤 기분이 들었는지 나눠봐요.' },
+      { id: 20, cat: 'faith', catLabel: '🙏 신앙·고민', color: 'indigo', q: '하나님께 딱 한 가지 질문을 직접 할 수 있다면 무엇을 물어보고 싶나요?', tip: '솔직하고 엉뚱한 질문도 하나님은 다 들으세요!' },
+      { id: 21, cat: 'faith', catLabel: '🙏 신앙·고민', color: 'indigo', q: '내가 직접 경험하거나 느끼는 \'나의 예수님\'은 어떤 분인가요?', tip: '단어나 한 문장으로 표현해 본다면?' },
+      { id: 22, cat: 'faith', catLabel: '🙏 신앙·고민', color: 'indigo', q: '일주일 중 교회에 오는 날 외에 하나님이 문득 생각났던 순간이 있나요?', tip: '힘들 때, 밤에 잘 때, 시험 볼 때 등 언제든!' },
+      { id: 23, cat: 'faith', catLabel: '🙏 신앙·고민', color: 'indigo', q: '성경 인물 중 한 명을 만나서 밥을 먹을 수 있다면 누구랑 먹고 싶나요?', tip: '다윗, 베드로, 다니엘, 에스더 등 이유도 함께!' },
+      { id: 24, cat: 'faith', catLabel: '🙏 신앙·고민', color: 'indigo', q: '신앙생활을 하면서 제일 어렵거나 잘 이해가 안 되는 부분이 있다면?', tip: '기도 응답, 성경 읽기, 예배 집중 등 솔직하게!' },
+      { id: 25, cat: 'faith', catLabel: '🙏 신앙·고민', color: 'indigo', q: '내가 가장 좋아하는 찬양이나, 들으면 마음이 편안해지는 찬양이 있나요?', tip: '제목만 말해도 좋고, 한 소절 흥얼거려도 좋아요!' },
+      { id: 26, cat: 'faith', catLabel: '🙏 신앙·고민', color: 'indigo', q: '주일 아침, 솔직히 이불 속에서 갈등할 때가 있나요? 그럼에도 나오게 되는 이유는?', tip: '우리 모두 겪는 현실 고민을 나눠봐요.' },
+      { id: 27, cat: 'faith', catLabel: '🙏 신앙·고민', color: 'indigo', q: '이번 주에 내가 작은 것 하나라도 실천해 보고 싶은 믿음의 행동이 있다면?', tip: '하루 1분 기도, 친구에게 친절 베풀기 등 작은 것부터!' },
+
+      // 4. 감사·기도 (thanks)
+      { id: 28, cat: 'thanks', catLabel: '💛 감사·기도', color: 'rose', q: '지난 한 주 동안 당연하게 누렸지만 하나님께 감사할 거리 3가지를 찾아본다면?', tip: '건강, 맛있는 밥, 가족, 친구 등 사소한 것부터!' },
+      { id: 29, cat: 'thanks', catLabel: '💛 감사·기도', color: 'rose', q: '지금 우리 소그룹에 함께 모인 친구들(선생님)에게 고마운 점 한 가지씩 말해주기!', tip: '옆 사람 눈을 보고 한마디씩 전해볼까요?' },
+      { id: 30, cat: 'thanks', catLabel: '💛 감사·기도', color: 'rose', q: '이번 달 안에 꼭 이루어지거나 해결되었으면 하는 나의 기도 제목은?', tip: '모임 마지막에 서로를 위해 꼭 기도해 줄게요.' },
+      { id: 31, cat: 'thanks', catLabel: '💛 감사·기도', color: 'rose', q: '가족(부모님, 형제자매)을 위해 함께 기도해 주고 싶은 제목이 있나요?', tip: '건강, 화목, 진로 등 편하게 나눠주세요.' },
+      { id: 32, cat: 'thanks', catLabel: '💛 감사·기도', color: 'rose', q: '올해가 가기 전에 내가 꼭 한번 도전해 보고 싶은 목표 한 가지는?', tip: '함께 응원하고 기도해 줄게요!' },
+      { id: 33, cat: 'thanks', catLabel: '💛 감사·기도', color: 'rose', q: '최근에 기도가 응답되었거나 "이건 하나님이 도와주셨다" 느꼈던 일이 있나요?', tip: '작은 우연처럼 보였던 일도 나눠봐요.' },
+      { id: 34, cat: 'thanks', catLabel: '💛 감사·기도', color: 'rose', q: '나를 가장 잘 이해해 주고 응원해 주는 고마운 사람은 누구인가요?', tip: '그 사람에게 고맙다고 표현해 본 적이 있나요?' },
+      { id: 35, cat: 'thanks', catLabel: '💛 감사·기도', color: 'rose', q: '다음 주 학교생활을 시작할 때 하나님이 나에게 주셨으면 하는 마음은?', tip: '담대함, 평안함, 지혜, 부지런함 등 골라보세요!' },
+      { id: 36, cat: 'thanks', catLabel: '💛 감사·기도', color: 'rose', q: '오늘 나눔을 하면서 가장 기억에 남거나 공감이 갔던 이야기는 무엇인가요?', tip: '오늘 모임을 마무리하며 소감을 나눠봐요.' }
+    ];
+
+    // 찬스 카드 이벤트 목록
+    const CHANCE_EVENTS = [
+      { title: '🎲 주사위 한 번 더!', tip: '보너스 턴을 얻었어요! 바로 주사위를 한 번 더 굴려보세요!', effect: 'extraTurn', points: 5 },
+      { title: '👏 오른쪽 사람 칭찬하기', tip: '오른쪽에 앉은 사람의 좋은 점 한 가지를 진심으로 말해주고 +15점!', effect: 'points', points: 15 },
+      { title: '🚀 로켓 점프! 2칸 앞으로', tip: '기분 좋게 2칸 앞으로 점프합니다! (+10점)', effect: 'moveForward2', points: 10 },
+      { title: '🙌 모두 함께 하이파이브!', tip: '모인 사람 전원과 하이파이브! 전원 +10점씩 받습니다!', effect: 'allPoints', points: 10 },
+      { title: '🎫 행운의 패스권 획득!', tip: '곤란한 질문을 넘길 수 있는 패스권 1장을 추가로 받았습니다!', effect: 'addPass', points: 5 },
+      { title: '💬 자유 질문 찬스!', tip: '내가 평소에 궁금했던 질문을 모임 멤버 한 명에게 직접 물어보세요! (+15점)', effect: 'points', points: 15 }
+    ];
+
+    // =============================================
+    // 2. 보드판 20칸 정의 (시계 방향 외곽 6x6)
+    // =============================================
+    // 그리드 좌표 (row 1~6, col 1~6)
+    const TILE_COORDS = [
+      [1,1],[1,2],[1,3],[1,4],[1,5],[1,6],
+      [2,6],[3,6],[4,6],[5,6],
+      [6,6],[6,5],[6,4],[6,3],[6,2],[6,1],
+      [5,1],[4,1],[3,1],[2,1]
+    ];
+
+    const TILES = [
+      { type: 'start',   icon: '🏁', label: '출발',       bg: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white border border-amber-300/60' },
+      { type: 'balance', icon: '⚖️', label: '밸런스',     bg: 'bg-amber-500/20 border border-amber-400/50 text-amber-200' },
+      { type: 'school',  icon: '🎒', label: '학교·일상',  bg: 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200' },
+      { type: 'chance',  icon: '⚡', label: '찬스',       bg: 'bg-yellow-500/25 border border-yellow-300/60 text-yellow-200' },
+      { type: 'faith',   icon: '🙏', label: '신앙·고민',  bg: 'bg-indigo-500/25 border border-indigo-400/50 text-indigo-200' },
+      { type: 'allplay', icon: '🎤', label: '전원답변',   bg: 'bg-fuchsia-500/25 border border-fuchsia-400/60 text-fuchsia-200' },
+
+      { type: 'thanks',  icon: '💛', label: '감사·기도',  bg: 'bg-rose-500/20 border border-rose-400/50 text-rose-200' },
+      { type: 'balance', icon: '⚖️', label: '밸런스',     bg: 'bg-amber-500/20 border border-amber-400/50 text-amber-200' },
+      { type: 'school',  icon: '🎒', label: '학교·일상',  bg: 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200' },
+      { type: 'faith',   icon: '🙏', label: '신앙·고민',  bg: 'bg-indigo-500/25 border border-indigo-400/50 text-indigo-200' },
+
+      { type: 'bonus',   icon: '🎁', label: '보너스',     bg: 'bg-cyan-500/25 border border-cyan-400/60 text-cyan-200' },
+      { type: 'thanks',  icon: '💛', label: '감사·기도',  bg: 'bg-rose-500/20 border border-rose-400/50 text-rose-200' },
+      { type: 'balance', icon: '⚖️', label: '밸런스',     bg: 'bg-amber-500/20 border border-amber-400/50 text-amber-200' },
+      { type: 'chance',  icon: '⚡', label: '찬스',       bg: 'bg-yellow-500/25 border border-yellow-300/60 text-yellow-200' },
+      { type: 'school',  icon: '🎒', label: '학교·일상',  bg: 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200' },
+      { type: 'bless',   icon: '✨', label: '축복타임',   bg: 'bg-pink-500/25 border border-pink-400/60 text-pink-200' },
+
+      { type: 'faith',   icon: '🙏', label: '신앙·고민',  bg: 'bg-indigo-500/25 border border-indigo-400/50 text-indigo-200' },
+      { type: 'thanks',  icon: '💛', label: '감사·기도',  bg: 'bg-rose-500/20 border border-rose-400/50 text-rose-200' },
+      { type: 'balance', icon: '⚖️', label: '밸런스',     bg: 'bg-amber-500/20 border border-amber-400/50 text-amber-200' },
+      { type: 'faith',   icon: '🙏', label: '신앙·고민',  bg: 'bg-indigo-500/25 border border-indigo-400/50 text-indigo-200' }
+    ];
+
+    const AVATARS = ['🐶', '🐱', '🦊', '🐼', '🐰', '🦁'];
+    const PLAYER_COLORS = [
+      'ring-rose-400 bg-rose-500/20',
+      'ring-sky-400 bg-sky-500/20',
+      'ring-amber-400 bg-amber-500/20',
+      'ring-emerald-400 bg-emerald-500/20',
+      'ring-violet-400 bg-violet-500/20',
+      'ring-pink-400 bg-pink-500/20'
+    ];
+
+    const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+    const COLOR_STYLES = {
+      amber:   { badge: 'bg-amber-100 text-amber-800',     border: 'border-amber-400' },
+      emerald: { badge: 'bg-emerald-100 text-emerald-800', border: 'border-emerald-400' },
+      indigo:  { badge: 'bg-indigo-100 text-indigo-800',   border: 'border-indigo-500' },
+      rose:    { badge: 'bg-rose-100 text-rose-800',       border: 'border-rose-400' },
+      fuchsia: { badge: 'bg-fuchsia-100 text-fuchsia-800', border: 'border-fuchsia-400' },
+      yellow:  { badge: 'bg-yellow-100 text-yellow-800',   border: 'border-yellow-400' },
+      cyan:    { badge: 'bg-cyan-100 text-cyan-800',       border: 'border-cyan-400' },
+      pink:    { badge: 'bg-pink-100 text-pink-800',       border: 'border-pink-400' }
+    };
+
+    // =============================================
+    // 3. 게임 상태
+    // =============================================
+    let setupCount = 4;
+    let goalLaps = 1; // 0 = 자유 모드
+    let players = [];
+    let currentTurn = 0;
+    let isMoving = false;
+    let drawnIds = [];
+    let currentQuestion = null;
+    let currentTileType = null;
+    let gameEnded = false;
+
+    // =============================================
+    // 4. 초기 설정 UI
+    // =============================================
+    function setPlayerCount(cnt) {
+      setupCount = cnt;
+      document.querySelectorAll('.cnt-btn').forEach(btn => {
+        const active = Number(btn.dataset.cnt) === cnt;
+        btn.className = active
+          ? 'cnt-btn py-2 rounded-xl text-sm font-bold bg-indigo-600 border border-indigo-400 text-white'
+          : 'cnt-btn py-2 rounded-xl text-sm font-bold bg-slate-900 border border-slate-700 text-slate-300';
+      });
+      renderPlayerInputs();
+    }
+
+    function setGoalLaps(laps) {
+      goalLaps = laps;
+      document.querySelectorAll('.lap-btn').forEach(btn => {
+        const active = Number(btn.dataset.lap) === laps;
+        btn.className = active
+          ? 'lap-btn py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 border border-indigo-400 text-white'
+          : 'lap-btn py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 border border-slate-700 text-slate-300';
+      });
+    }
+
+    function renderPlayerInputs() {
+      const container = document.getElementById('player-inputs');
+      const prevValues = Array.from(container.querySelectorAll('input')).map(i => i.value);
+      container.innerHTML = '';
+      for (let i = 0; i < setupCount; i++) {
+        const val = prevValues[i] || `플레이어 ${i + 1}`;
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2';
+        row.innerHTML = `
+          <span class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-lg flex-shrink-0">${AVATARS[i]}</span>
+          <input type="text" maxlength="10" value="${escapeHtml(val)}" placeholder="이름 입력"
+            class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm font-semibold text-white outline-none focus:border-indigo-400" />
+        `;
+        container.appendChild(row);
+      }
+    }
+
+    function openSetupModal() {
+      renderPlayerInputs();
+      openModal('setup-modal');
+    }
+
+    function startGame() {
+      const inputs = Array.from(document.querySelectorAll('#player-inputs input'));
+      players = inputs.map((inp, idx) => ({
+        id: idx,
+        name: inp.value.trim() || `플레이어 ${idx + 1}`,
+        avatar: AVATARS[idx],
+        colorClass: PLAYER_COLORS[idx],
+        pos: 0,
+        laps: 0,
+        score: 0,
+        passes: 1
+      }));
+
+      currentTurn = 0;
+      isMoving = false;
+      drawnIds = [];
+      gameEnded = false;
+
+      document.getElementById('goal-badge').textContent = goalLaps === 0 ? '자유 모드' : `목표: ${goalLaps}바퀴`;
+      closeModal('setup-modal');
+      renderBoard();
+      renderPlayerBar();
+      updateCenterPanel();
+      showToast(`${players[0].avatar} ${players[0].name}님부터 주사위를 굴려주세요!`);
+    }
+
+    // =============================================
+    // 5. 보드 & 플레이어 UI 렌더링
+    // =============================================
+    function renderBoard() {
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+
+      TILES.forEach((tile, idx) => {
+        const [row, col] = TILE_COORDS[idx];
+        const el = document.createElement('div');
+        el.id = `tile-${idx}`;
+        el.className = `tile ${tile.bg}`;
+        el.style.gridRow = row;
+        el.style.gridColumn = col;
+        el.innerHTML = `
+          <span class="text-base sm:text-xl leading-none">${tile.icon}</span>
+          <span class="text-[10px] sm:text-xs font-extrabold mt-0.5 leading-tight break-keep">${tile.label}</span>
+          <div id="tokens-${idx}" class="flex flex-wrap items-center justify-center gap-0.5 mt-0.5 min-h-[18px]"></div>
+        `;
+        board.appendChild(el);
+      });
+
+      // 중앙 4x4 컨트롤 영역
+      const center = document.createElement('div');
+      center.id = 'board-center';
+      center.style.gridRow = '2 / 6';
+      center.style.gridColumn = '2 / 6';
+      center.className = 'rounded-3xl bg-slate-800/90 border border-slate-700 p-3 sm:p-5 flex flex-col items-center justify-center text-center shadow-inner';
+      center.innerHTML = `
+        <div id="turn-indicator" class="px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-xs sm:text-sm font-extrabold text-indigo-200 mb-2 sm:mb-3">
+          차례
+        </div>
+        <div id="dice-display" class="text-5xl sm:text-7xl leading-none mb-2 sm:mb-3 select-none">🎲</div>
+        <p id="center-status" class="text-[11px] sm:text-sm text-slate-300 font-medium mb-3 sm:mb-4 min-h-[20px]">
+          주사위를 눌러 이동하세요!
+        </p>
+        <button id="roll-btn" onclick="rollDice()" class="w-full max-w-[200px] py-3 sm:py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-black text-sm sm:text-base shadow-lg shadow-indigo-600/30 transition active:scale-95">
+          🎲 주사위 굴리기
+        </button>
+      `;
+      board.appendChild(center);
+
+      renderTokens();
+    }
+
+    function renderTokens(popPlayerId = -1) {
+      for (let i = 0; i < TILES.length; i++) {
+        const slot = document.getElementById(`tokens-${i}`);
+        if (slot) slot.innerHTML = '';
+        const tileEl = document.getElementById(`tile-${i}`);
+        if (tileEl) tileEl.classList.remove('tile-active');
+      }
+
+      players.forEach(p => {
+        const slot = document.getElementById(`tokens-${p.pos}`);
+        if (!slot) return;
+        const badge = document.createElement('span');
+        badge.className = `inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full text-xs sm:text-sm bg-slate-900/90 ring-2 ${p.colorClass} ${p.id === popPlayerId ? 'token-pop' : ''}`;
+        badge.title = p.name;
+        badge.textContent = p.avatar;
+        slot.appendChild(badge);
+      });
+
+      const cur = players[currentTurn];
+      if (cur) {
+        const activeTile = document.getElementById(`tile-${cur.pos}`);
+        if (activeTile) activeTile.classList.add('tile-active');
+      }
+    }
+
+    function renderPlayerBar() {
+      const bar = document.getElementById('player-bar');
+      const cols = players.length <= 2 ? 'grid-cols-2' : players.length === 3 ? 'grid-cols-3' : players.length <= 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3 sm:grid-cols-6';
+      bar.className = `mt-2.5 grid ${cols} gap-1.5 sm:gap-2`;
+
+      bar.innerHTML = players.map((p, idx) => {
+        const isCurrent = idx === currentTurn;
+        return `
+          <div class="px-2.5 py-2 rounded-2xl border transition ${isCurrent ? 'bg-indigo-600/30 border-indigo-400 shadow-md shadow-indigo-500/20' : 'bg-slate-800/80 border-slate-700/80'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs sm:text-sm font-black truncate ${isCurrent ? 'text-white' : 'text-slate-200'}">
+                ${p.avatar} ${escapeHtml(p.name)}
+              </span>
+              ${isCurrent ? '<span class="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0"></span>' : ''}
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mt-0.5 font-semibold">
+              <span>${p.score}점${goalLaps > 0 ? ` · ${p.laps}/${goalLaps}바퀴` : ''}</span>
+              <span>🎫 ${p.passes}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateCenterPanel(statusText) {
+      const cur = players[currentTurn];
+      if (!cur) return;
+      document.getElementById('turn-indicator').textContent = `${cur.avatar} ${cur.name}님의 차례`;
+      if (statusText) {
+        document.getElementById('center-status').textContent = statusText;
+      } else {
+        document.getElementById('center-status').textContent = '주사위를 굴려 칸을 이동하세요!';
+      }
+      const btn = document.getElementById('roll-btn');
+      btn.disabled = isMoving;
+      btn.classList.toggle('opacity-50', isMoving);
+    }
+
+    // =============================================
+    // 6. 주사위 굴리기 & 말 이동
+    // =============================================
+    function rollDice() {
+      if (isMoving || players.length === 0) return;
+      isMoving = true;
+      updateCenterPanel('주사위가 굴러가는 중...');
+
+      const diceEl = document.getElementById('dice-display');
+      diceEl.classList.add('dice-rolling');
+
+      let ticks = 0;
+      const rollInterval = setInterval(() => {
+        const r = Math.floor(Math.random() * 6);
+        diceEl.textContent = DICE_FACES[r];
+        ticks++;
+        if (ticks >= 10) {
+          clearInterval(rollInterval);
+          diceEl.classList.remove('dice-rolling');
+          const result = Math.floor(Math.random() * 6) + 1;
+          diceEl.textContent = DICE_FACES[result - 1];
+          document.getElementById('center-status').textContent = `${result}이(가) 나왔어요! ${result}칸 이동!`;
+          movePlayerSteps(result);
+        }
+      }, 65);
+    }
+
+    function movePlayerSteps(steps, onFinishOverride = null) {
+      const cur = players[currentTurn];
+      let moved = 0;
+
+      const stepTimer = setInterval(() => {
+        cur.pos = (cur.pos + 1) % TILES.length;
+        moved++;
+
+        if (cur.pos === 0) {
+          cur.laps += 1;
+          cur.score += 20;
+          showToast(`🏁 ${cur.name}님 출발점 통과! (+20점)`);
+        }
+
+        renderTokens(cur.id);
+        renderPlayerBar();
+
+        if (moved >= steps) {
+          clearInterval(stepTimer);
+          setTimeout(() => {
+            if (onFinishOverride) {
+              onFinishOverride();
+            } else {
+              handleTileArrival(cur.pos);
+            }
+          }, 320);
+        }
+      }, 240);
+    }
+
+    // =============================================
+    // 7. 칸 도착 처리 (질문 / 특수 이벤트)
+    // =============================================
+    function drawQuestionByCategory(cat) {
+      let pool = QUESTIONS.filter(q => (cat === 'all' || q.cat === cat) && !drawnIds.includes(q.id));
+      if (pool.length === 0) {
+        const catIds = QUESTIONS.filter(q => cat === 'all' || q.cat === cat).map(q => q.id);
+        drawnIds = drawnIds.filter(id => !catIds.includes(id));
+        pool = QUESTIONS.filter(q => cat === 'all' || q.cat === cat);
+        showToast('해당 주제 질문을 모두 사용해 다시 섞었어요! 🔄');
+      }
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      drawnIds.push(picked.id);
+      return picked;
+    }
+
+    function handleTileArrival(pos) {
+      const tile = TILES[pos];
+      const cur = players[currentTurn];
+      currentTileType = tile.type;
+
+      // 1) 일반 질문 칸
+      if (['balance', 'school', 'faith', 'thanks'].includes(tile.type)) {
+        const q = drawQuestionByCategory(tile.type);
+        showQuestionModal(q, false);
+        return;
+      }
+
+      // 2) 전원 답변 칸
+      if (tile.type === 'allplay') {
+        const q = drawQuestionByCategory('all');
+        showQuestionModal(q, true);
+        return;
+      }
+
+      // 3) 찬스 칸
+      if (tile.type === 'chance') {
+        const ev = CHANCE_EVENTS[Math.floor(Math.random() * CHANCE_EVENTS.length)];
+        showSpecialModal({
+          badge: '⚡ 찬스 카드',
+          color: 'yellow',
+          title: ev.title,
+          tip: ev.tip,
+          buttons: [
+            {
+              label: '미션 완료! 확인하기',
+              primary: true,
+              onClick: () => {
+                closeModal('card-modal');
+                if (ev.effect === 'extraTurn') {
+                  cur.score += ev.points;
+                  finishTurn(true); // 한 번 더!
+                } else if (ev.effect === 'moveForward2') {
+                  cur.score += ev.points;
+                  renderPlayerBar();
+                  movePlayerSteps(2, () => handleTileArrival(cur.pos));
+                } else if (ev.effect === 'allPoints') {
+                  players.forEach(p => p.score += ev.points);
+                  finishTurn(false);
+                } else if (ev.effect === 'addPass') {
+                  cur.passes += 1;
+                  cur.score += ev.points;
+                  finishTurn(false);
+                } else {
+                  cur.score += ev.points;
+                  finishTurn(false);
+                }
+              }
+            }
+          ]
+        });
+        return;
+      }
+
+      // 4) 보너스 칸
+      if (tile.type === 'bonus') {
+        showSpecialModal({
+          badge: '🎁 황금 보너스',
+          color: 'cyan',
+          title: '행운의 보너스 칸에 도착했어요!',
+          tip: '패스권 +1장과 보너스 +15점을 받습니다! 기분 좋게 다음 턴으로!',
+          buttons: [
+            {
+              label: '🎁 보상 받기 (+15점, 패스권 +1)',
+              primary: true,
+              onClick: () => {
+                cur.passes += 1;
+                cur.score += 15;
+                closeModal('card-modal');
+                finishTurn(false);
+              }
+            }
+          ]
+        });
+        return;
+      }
+
+      // 5) 축복 타임 칸
+      if (tile.type === 'bless') {
+        const nextPlayer = players[(currentTurn + 1) % players.length];
+        showSpecialModal({
+          badge: '✨ 축복 타임',
+          color: 'pink',
+          title: `${nextPlayer.avatar} ${nextPlayer.name}님에게 짧은 축복·응원 한마디 건네기!`,
+          tip: '이번 한 주 힘낼 수 있게 따뜻한 말 한마디를 전해주면 둘 다 +15점!',
+          buttons: [
+            {
+              label: '✨ 축복 완료! (둘 다 +15점)',
+              primary: true,
+              onClick: () => {
+                cur.score += 15;
+                if (nextPlayer.id !== cur.id) nextPlayer.score += 15;
+                closeModal('card-modal');
+                finishTurn(false);
+              }
+            }
+          ]
+        });
+        return;
+      }
+
+      // 6) 출발점 도착
+      showSpecialModal({
+        badge: '🏁 출발점 도착!',
+        color: 'amber',
+        title: '출발점에 정확히 도착했어요!',
+        tip: '기념으로 오늘 모임 소감이나 지금 기분을 한 단어로 말해볼까요? (+10점)',
+        buttons: [
+          {
+            label: '✅ 완료! (+10점)',
+            primary: true,
+            onClick: () => {
+              cur.score += 10;
+              closeModal('card-modal');
+              finishTurn(false);
+            }
+          }
+        ]
+      });
+    }
+
+    function showQuestionModal(q, isAllPlay) {
+      currentQuestion = q;
+      const cur = players[currentTurn];
+      const box = document.getElementById('card-modal-box');
+      const badge = document.getElementById('modal-badge');
+      const pTag = document.getElementById('modal-player-tag');
+      const titleEl = document.getElementById('modal-title');
+      const tipEl = document.getElementById('modal-tip');
+      const actionsEl = document.getElementById('modal-actions');
+
+      const style = COLOR_STYLES[isAllPlay ? 'fuchsia' : q.color] || COLOR_STYLES.indigo;
+      box.className = `modal-pop bg-white text-slate-900 border-4 ${style.border} rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl`;
+      badge.className = `px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold ${style.badge}`;
+      badge.textContent = isAllPlay ? `🎤 전원 답변 · ${q.catLabel}` : q.catLabel;
+      pTag.textContent = isAllPlay ? '👥 모두 함께 대답!' : `${cur.avatar} ${cur.name}님 차례`;
+
+      titleEl.textContent = q.q;
+      tipEl.textContent = `💡 ${q.tip}`;
+
+      actionsEl.innerHTML = '';
+
+      // 1. 나눔 완료 버튼
+      const doneBtn = document.createElement('button');
+      doneBtn.className = 'w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm sm:text-base transition active:scale-95';
+      doneBtn.textContent = isAllPlay ? '✅ 모두 나눔 완료! (전원 +10점)' : '✅ 나눔 완료! (+10점)';
+      doneBtn.onclick = () => {
+        if (isAllPlay) {
+          players.forEach(p => p.score += 10);
+        } else {
+          cur.score += 10;
+        }
+        closeModal('card-modal');
+        finishTurn(false);
+      };
+      actionsEl.appendChild(doneBtn);
+
+      // 하단 보조 버튼 2개 (다른 질문 / 패스권)
+      const subRow = document.createElement('div');
+      subRow.className = 'grid grid-cols-2 gap-2';
+
+      const rerollBtn = document.createElement('button');
+      rerollBtn.className = 'py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition';
+      rerollBtn.textContent = '🔀 다른 질문 뽑기';
+      rerollBtn.onclick = () => {
+        const nextQ = drawQuestionByCategory(isAllPlay ? 'all' : q.cat);
+        showQuestionModal(nextQ, isAllPlay);
+      };
+      subRow.appendChild(rerollBtn);
+
+      const passBtn = document.createElement('button');
+      const canPass = !isAllPlay && cur.passes > 0;
+      passBtn.className = canPass
+        ? 'py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition'
+        : 'py-2.5 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs sm:text-sm cursor-not-allowed';
+      passBtn.textContent = isAllPlay ? '전원 답변은 패스 불가' : `🎫 패스권 쓰기 (${cur.passes}장)`;
+      passBtn.disabled = !canPass;
+      passBtn.onclick = () => {
+        if (!canPass) return;
+        cur.passes -= 1;
+        closeModal('card-modal');
+        showToast(`🎫 ${cur.name}님이 패스권을 사용했어요!`);
+        finishTurn(false);
+      };
+      subRow.appendChild(passBtn);
+
+      actionsEl.appendChild(subRow);
+      openModal('card-modal');
+    }
+
+    function showSpecialModal({ badge, color, title, tip, buttons }) {
+      const cur = players[currentTurn];
+      const box = document.getElementById('card-modal-box');
+      const badgeEl = document.getElementById('modal-badge');
+      const pTag = document.getElementById('modal-player-tag');
+      const titleEl = document.getElementById('modal-title');
+      const tipEl = document.getElementById('modal-tip');
+      const actionsEl = document.getElementById('modal-actions');
+
+      const style = COLOR_STYLES[color] || COLOR_STYLES.indigo;
+      box.className = `modal-pop bg-white text-slate-900 border-4 ${style.border} rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl`;
+      badgeEl.className = `px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold ${style.badge}`;
+      badgeEl.textContent = badge;
+      pTag.textContent = `${cur.avatar} ${cur.name}님 차례`;
+
+      titleEl.textContent = title;
+      tipEl.textContent = `💡 ${tip}`;
+
+      actionsEl.innerHTML = '';
+      buttons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = b.primary
+          ? 'w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm sm:text-base transition active:scale-95'
+          : 'w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition';
+        btn.textContent = b.label;
+        btn.onclick = b.onClick;
+        actionsEl.appendChild(btn);
+      });
+
+      openModal('card-modal');
+    }
+
+    // =============================================
+    // 8. 턴 종료 & 완주 체크
+    // =============================================
+    function finishTurn(keepTurn) {
+      const cur = players[currentTurn];
+      renderPlayerBar();
+
+      // 완주 체크
+      if (!gameEnded && goalLaps > 0 && cur.laps >= goalLaps) {
+        gameEnded = true;
+        isMoving = false;
+        showWinModal(cur);
+        return;
+      }
+
+      if (!keepTurn) {
+        currentTurn = (currentTurn + 1) % players.length;
+      } else {
+        showToast(`🎲 ${cur.name}님 보너스 턴! 한 번 더 굴리세요!`);
+      }
+
+      isMoving = false;
+      renderTokens();
+      renderPlayerBar();
+      updateCenterPanel();
+    }
+
+    function showWinModal(winner) {
+      const sorted = [...players].sort((a, b) => b.score - a.score);
+      document.getElementById('win-title').textContent = `${winner.avatar} ${winner.name}님 완주!`;
+      document.getElementById('win-subtitle').textContent = '모두 함께 나눠주어서 정말 감사해요 💛';
+
+      const medals = ['🥇', '🥈', '🥉'];
+      document.getElementById('win-ranking').innerHTML = sorted.map((p, idx) => `
+        <div class="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-slate-900/80 border border-slate-700">
+          <span class="font-bold text-sm text-white">${medals[idx] || `${idx + 1}위`} ${p.avatar} ${escapeHtml(p.name)}</span>
+          <span class="font-black text-sm text-amber-300">${p.score}점</span>
+        </div>
+      `).join('');
+
+      openModal('win-modal');
+    }
+
+    function continueFreePlay() {
+      goalLaps = 0;
+      gameEnded = false;
+      document.getElementById('goal-badge').textContent = '자유 모드';
+      closeModal('win-modal');
+      currentTurn = (currentTurn + 1) % players.length;
+      renderTokens();
+      renderPlayerBar();
+      updateCenterPanel();
+    }
+
+    // =============================================
+    // 9. 유틸리티
+    // =============================================
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 초기 실행
+    window.onload = function() {
+      renderPlayerInputs();
+    };
+  </script>
+</body>
+</html>
