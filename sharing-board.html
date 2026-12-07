@@ -1646,8 +1646,12 @@
             } else if (ev.effect === 'moveBack1') {
               cur.score += ev.points;
               cur.pos = (cur.pos - 1 + TILES.length) % TILES.length;
+              SFX.step();
               renderTokens(cur.id);
-              finishTurn(false);
+              renderPlayerBar();
+              setTimeout(() => {
+                handleTileArrival(cur.pos);
+              }, 320);
             } else if (ev.effect === 'allPoints') {
               players.forEach(p => p.score += ev.points);
               finishTurn(false);
