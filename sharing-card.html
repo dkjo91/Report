@@ -71,6 +71,9 @@
         <span id="counter-badge" class="px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">
           남은 카드: 0 / 0
         </span>
+        <button id="sfx-toggle-btn" type="button" onclick="toggleSfx()" aria-label="효과음 켜기/끄기" title="효과음 켜기/끄기" class="px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300 transition active:scale-95">
+          🔊
+        </button>
         <button onclick="openRuleModal()" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-indigo-300 transition active:scale-95">
           진행 팁 💡
         </button>
@@ -458,6 +461,7 @@
 
     // 초기화 실행
     window.onload = function() {
+      updateSfxButton();
       updateCounter();
     };
 
@@ -555,6 +559,7 @@
         const totalCatIds = getTotalCategoryCards().map(c => c.id);
         drawnIds = drawnIds.filter(id => !totalCatIds.includes(id));
         available = getAvailableCards();
+        SFX.chime();
         showToast('선택한 주제의 카드를 모두 뽑아 다시 섞었습니다! 🔄');
       }
 
@@ -566,6 +571,7 @@
       historyList.unshift(selected);
       historyIndex = 0;
 
+      SFX.flip();
       showCardWithFlip(selected);
       updateCounter();
     }
@@ -581,6 +587,7 @@
       }
 
       historyIndex = nextIdx;
+      SFX.prev();
       showCardWithFlip(historyList[historyIndex]);
       updateCounter();
     }
@@ -590,6 +597,7 @@
       if (idx < 0 || idx >= historyList.length) return;
       historyIndex = idx;
       closeModal('history-modal');
+      SFX.flip();
       showCardWithFlip(historyList[idx]);
       updateCounter();
       showToast(`📜 ${historyList.length - idx}번째 질문을 다시 열었어요!`);
@@ -627,6 +635,7 @@
       cardInner.classList.remove('is-flipped');
       isFlipped = false;
       updateCounter();
+      SFX.chime();
       showToast('모든 카드와 기록이 초기화되었습니다! ✨');
     }
 
@@ -723,7 +732,10 @@
       ];
       const text = lines.join('\n');
 
-      const onSuccess = () => showToast('📋 오늘 뽑은 질문 목록을 복사했어요!');
+      const onSuccess = () => {
+        SFX.chime();
+        showToast('📋 오늘 뽑은 질문 목록을 복사했어요!');
+      };
       const fallbackCopy = () => {
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -779,6 +791,88 @@
         showPrevCard();
       }
     });
+
+    // 효과음 (Web Audio API)
+    const SFX = (() => {
+      const STORAGE_KEY = 'sharing_sfx_muted';
+      let ctx = null;
+      let muted = false;
+      try {
+        muted = localStorage.getItem(STORAGE_KEY) === '1';
+      } catch (_) {}
+
+      function ensureCtx() {
+        if (muted) return null;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!ctx) ctx = new AC();
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          return ctx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function tone(freq, dur = 0.12, type = 'sine', vol = 0.13, delay = 0, freqEnd = null) {
+        const c = ensureCtx();
+        if (!c) return;
+        try {
+          const now = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (freqEnd) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + dur);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (_) {}
+      }
+
+      return {
+        isMuted: () => muted,
+        toggle() {
+          muted = !muted;
+          try { localStorage.setItem(STORAGE_KEY, muted ? '1' : '0'); } catch (_) {}
+          if (!muted) tone(660, 0.1, 'sine', 0.12, 0, 880);
+          return muted;
+        },
+        flip() {
+          tone(280, 0.07, 'triangle', 0.09, 0, 520);
+          tone(659.25, 0.13, 'sine', 0.12, 0.06, 783.99);
+        },
+        prev() {
+          tone(540, 0.09, 'sine', 0.11, 0, 400);
+        },
+        chime() {
+          tone(523.25, 0.1, 'sine', 0.12, 0);
+          tone(783.99, 0.15, 'sine', 0.13, 0.07);
+        }
+      };
+    })();
+
+    function updateSfxButton() {
+      const btn = document.getElementById('sfx-toggle-btn');
+      if (!btn) return;
+      const m = SFX.isMuted();
+      btn.textContent = m ? '🔇' : '🔊';
+      btn.className = m
+        ? 'px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-500 transition active:scale-95'
+        : 'px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300 transition active:scale-95';
+    }
+
+    function toggleSfx() {
+      const m = SFX.toggle();
+      updateSfxButton();
+      showToast(m ? '🔇 효과음을 껐습니다.' : '🔊 효과음을 켰습니다!');
+    }
 
     // 토스트 알림
     function showToast(msg) {
