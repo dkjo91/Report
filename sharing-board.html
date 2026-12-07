@@ -124,7 +124,7 @@
         <button onclick="openMidResultModal()" class="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-[11px] sm:text-xs font-bold text-amber-200 whitespace-nowrap transition active:scale-95">
           🏁 결과 보기
         </button>
-        <button onclick="openModal('help-modal')" class="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] sm:text-xs font-semibold text-indigo-300 whitespace-nowrap transition active:scale-95">
+        <button onclick="openHelpModal()" class="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] sm:text-xs font-semibold text-indigo-300 whitespace-nowrap transition active:scale-95">
           게임 방법 💡
         </button>
         <button onclick="openSetupModal()" class="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] sm:text-xs font-semibold text-slate-300 whitespace-nowrap transition active:scale-95">
@@ -296,16 +296,28 @@
 
   <!-- 게임 방법 모달 -->
   <div id="help-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50" onclick="closeModal('help-modal')">
-    <div class="modal-pop bg-slate-800 border border-slate-700 rounded-3xl max-w-md w-full p-6 text-slate-100 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between mb-4">
+    <div class="modal-pop bg-slate-800 border border-slate-700 rounded-3xl max-w-lg w-full p-5 sm:p-6 text-slate-100 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-3">
         <h3 class="text-lg font-black text-white">💡 나눔 보드게임 방법</h3>
         <button onclick="closeModal('help-modal')" class="w-8 h-8 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
       </div>
-      <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+
+      <!-- 도움말 탭 -->
+      <div class="grid grid-cols-2 gap-1.5 mb-4 p-1 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+        <button id="help-tab-summary" type="button" onclick="setHelpTab('summary')" class="py-2 rounded-xl text-xs sm:text-sm font-black bg-indigo-600 text-white transition">
+          📖 전체 요약
+        </button>
+        <button id="help-tab-monopoly" type="button" onclick="setHelpTab('monopoly')" class="py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-slate-200 transition">
+          🏰 부루마블 상세
+        </button>
+      </div>
+
+      <!-- 탭 1: 전체 요약 -->
+      <ul id="help-panel-summary" class="space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
         <li class="p-3 rounded-2xl bg-slate-900/70">
-          <strong class="text-indigo-400 block mb-0.5">1. 두 가지 모드 & 라운드 진행</strong>
-          • <strong>라운드 고정제:</strong> 0점 시작, 질문 나눔 시 <strong>+10점</strong>, 출발점 통과 시 <strong>+30점</strong>을 얻어요.<br>
-          • <strong>부루마블 투자 모드:</strong> 설정한 초기 현금(30~300점, 기본 100점)으로 시작하며, <strong>총자산(현금 + 땅 투자금)</strong>으로 순위를 가려요.<br>
+          <strong class="text-indigo-400 block mb-0.5">1. 두 가지 모드 &amp; 라운드 진행</strong>
+          • <strong>라운드 고정제:</strong> 0점 시작, 질문·전원답변 <strong>+10점</strong>, 출발점 통과 <strong>+30점</strong>을 얻어요.<br>
+          • <strong>부루마블 투자 모드:</strong> 초기 현금(30~300점, 기본 100점)으로 시작하며, <strong>총자산(현금 + 땅 투자금)</strong>으로 순위를 가려요.<br>
           • 전원 1번씩 차례를 마치면 1라운드가 증가하며 목표 라운드 종료 시 최종 결과가 표시됩니다.
         </li>
         <li class="p-3 rounded-2xl bg-slate-900/70">
@@ -315,7 +327,7 @@
           • <strong>남의 칸 도착:</strong> 투자금만큼 통행료를 내지만, 질문에 답하면 <strong>+5점</strong>을 회복해요!
         </li>
         <li class="p-3 rounded-2xl bg-slate-900/70">
-          <strong class="text-rose-400 block mb-0.5">3. 마이너스 페널티 & 구제 시스템 (부루마블)</strong>
+          <strong class="text-rose-400 block mb-0.5">3. 마이너스 페널티 &amp; 구제 시스템 (부루마블)</strong>
           • <strong>현금 &lt; 0점:</strong> 패스권이 잠기고, 출발점 통과 월급에서 이자 10점이 차감(<strong>+20점</strong>)돼요.<br>
           • <strong>현금 ≤ -20점:</strong> 보유한 땅을 원금 그대로 매각해 상환해요.<br>
           • <strong>땅 0칸 &amp; 현금 &lt; 0점:</strong> 내 차례 시작 시 칭찬·감사 구제 미션으로 <strong>0점</strong> 전액 탕감!
@@ -327,7 +339,55 @@
           • 상단 <strong>🏁 결과 보기</strong> 버튼으로 언제든 중간 순위를 확인하고 이어서 진행할 수 있어요.
         </li>
       </ul>
-      <button onclick="closeModal('help-modal')" class="mt-5 w-full py-3 rounded-xl bg-indigo-600 font-bold text-white">확인했어요!</button>
+
+      <!-- 탭 2: 부루마블 상세 -->
+      <div id="help-panel-monopoly" class="hidden space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <div class="p-3 rounded-2xl bg-indigo-500/15 border border-indigo-400/30">
+          <strong class="text-indigo-300 block mb-1">🏆 승리 조건 &amp; 화면 표시</strong>
+          • <strong>총자산 = 보유 현금(💰) + 소유 땅 투자금(🚩)</strong>으로 순위를 가려요 (동점 시 현금 우위).<br>
+          • 보드 칸을 누르면 주인·투자금·머문 사람을 바로 확인할 수 있어요.
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-900/70">
+          <strong class="text-amber-400 block mb-1">🚩 땅 투자 · 증축 · 통행료 (일반 질문 24칸)</strong>
+          • <strong>빈 칸:</strong> 나눔 후 <strong>10 / 20 / 30점</strong> 투자 (현금 부족 시 비활성화) 또는 투자 없이 <strong>+5점</strong>.<br>
+          • <strong>내 칸:</strong> 나눔 후 <strong>+10 / +20점</strong> 증축 (칸당 최대 <strong>50점</strong>) 또는 증축 없이 <strong>+5점</strong>.<br>
+          • <strong>남의 칸:</strong> 도착 즉시 투자금만큼 통행료 지불(마이너스 허용) → 질문 답변 시 <strong>+5점 회복</strong>, 넘어가기 시 회복 없음.
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-900/70">
+          <strong class="text-emerald-400 block mb-1">🎫 패스권 &amp; 대체 미션</strong>
+          • <strong>빈 칸·내 칸:</strong> 패스권 사용 시 질문 없이 <strong>+5점</strong>.<br>
+          • <strong>남의 칸:</strong> 패스권 사용 시 방금 낸 <strong>통행료 전액 면제</strong>! (단, 도착 전 이미 마이너스였다면 사용 불가)<br>
+          • <strong>패스권 소진 시:</strong> 다음 차례 친구 칭찬(상대 <strong>+5점 선물</strong>, 본인 0점) 또는 0점 넘어가기 선택 가능.
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-900/70 border border-rose-500/30">
+          <strong class="text-rose-400 block mb-1">🏦 마이너스 4단계 안전장치 (탈락 없음!)</strong>
+          1. <strong>현금 &lt; 0점:</strong> 패스권 잠금 (<code class="text-rose-300">🔒 빚 상환 후 사용 가능</code>)<br>
+          2. <strong>현금 &lt; 0점 + 출발점 통과:</strong> 이자 10점 차감 → 월급 <strong>+20점</strong> (정상 시 +30점)<br>
+          3. <strong>현금 ≤ -20점 &amp; 땅 ≥ 1칸:</strong> 턴 종료 시 <strong>땅 매각 청산</strong> (투자 원금 100% 회수, 0점 이상 또는 땅 0칸까지 선택 후 확정)<br>
+          4. <strong>땅 0칸 &amp; 현금 &lt; 0점:</strong> 본인 턴 시작 시 <strong>칭찬·감사 구제 미션</strong> 완료 → <strong>현금 0점 전액 탕감!</strong>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-900/70">
+          <strong class="text-cyan-400 block mb-1">✨ 특수 칸 요약 (부루마블 기준)</strong>
+          • <strong>🏁 출발점:</strong> 통과 +30점(빚 있으면 +20점) / 정확히 도착 +10점<br>
+          • <strong>🎤 전원답변:</strong> 답변한 사람 전원 <strong>+5점</strong><br>
+          • <strong>🎁 보너스:</strong> +15점 + 패스권 +1장<br>
+          • <strong>✨ 축복타임:</strong> 다음 차례 친구 응원 시 둘 다 <strong>+15점</strong> (넘어가면 상대만 +5점)<br>
+          • <strong>⚡ 찬스:</strong> 보너스 턴, 2칸 점프, 전원 하이파이브, 간식 텔레파시 등 10종
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-col sm:flex-row gap-2">
+        <a href="./sharing-board-guide.html" target="_blank" rel="noopener noreferrer" class="sm:flex-1 py-3 px-4 rounded-xl bg-slate-700 hover:bg-slate-600 text-center text-xs sm:text-sm font-bold text-amber-300 transition">
+          📘 전체 설명서 / 인쇄용 ↗
+        </a>
+        <button onclick="closeModal('help-modal')" class="sm:flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm text-white transition">
+          확인했어요!
+        </button>
+      </div>
     </div>
   </div>
 
@@ -337,7 +397,11 @@
       <div class="text-5xl mb-3">🏆</div>
       <h2 id="win-title" class="text-2xl font-black text-amber-300 mb-2">🏆 최종 결과</h2>
       <p id="win-subtitle" class="text-sm text-slate-300 mb-5">모두 솔직하게 나눠주어서 고마워요!</p>
-      <div id="win-ranking" class="space-y-2 text-left mb-6 max-h-64 overflow-y-auto pr-1"></div>
+      <div id="win-ranking" class="space-y-2 text-left mb-4 max-h-60 overflow-y-auto pr-1"></div>
+      <div id="win-awards" class="hidden mb-5 text-left"></div>
+      <button id="win-final-round-btn" type="button" onclick="reserveFinalRound()" class="hidden w-full mb-2.5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition active:scale-95">
+        🔔 이번 라운드로 마무리하기
+      </button>
       <div id="win-actions" class="grid grid-cols-2 gap-2.5">
         <button onclick="continueFreePlay()" class="py-3 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold text-sm text-white">계속하기</button>
         <button id="win-end-btn" type="button" onclick="endGameNow()" class="hidden py-3 rounded-xl bg-rose-600 hover:bg-rose-500 font-bold text-sm text-white">종료</button>
@@ -636,6 +700,12 @@
     let currentTileType = null;
     let gameEnded = false;
     let isTestMode = false;
+    let isRevealingResult = false;
+    let endRevealTimer = null;
+
+    function isFinalRound() {
+      return goalRounds > 0 && currentRound === goalRounds;
+    }
 
     function getPlayerOwnedTiles(playerId) {
       return Object.entries(tileOwners)
@@ -667,9 +737,16 @@
       if (audBadge) {
         audBadge.textContent = gameAudience === 'youngAdult' ? '☕ 청년' : '🎒 청소년';
       }
+      const badgeEl = document.getElementById('goal-badge');
       const modeLabel = gameMode === 'monopoly' ? '부루마블' : '라운드 고정제';
-      const roundLabel = goalRounds === 0 ? `라운드 ${currentRound} (자유)` : `라운드 ${currentRound}/${goalRounds}`;
-      document.getElementById('goal-badge').textContent = `${roundLabel} · ${modeLabel}`;
+      if (isFinalRound()) {
+        badgeEl.className = 'px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full bg-rose-500/25 border border-rose-400/70 text-[11px] sm:text-xs font-black text-rose-200 whitespace-nowrap';
+        badgeEl.textContent = `🔥 마지막 라운드 (${currentRound}/${goalRounds}) · ${modeLabel}`;
+      } else {
+        badgeEl.className = 'px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] sm:text-xs font-bold text-amber-300 whitespace-nowrap';
+        const roundLabel = goalRounds === 0 ? `라운드 ${currentRound} (자유)` : `라운드 ${currentRound}/${goalRounds}`;
+        badgeEl.textContent = `${roundLabel} · ${modeLabel}`;
+      }
     }
 
     // =============================================
@@ -805,6 +882,8 @@
     }
 
     function openSetupModal() {
+      clearTimeout(endRevealTimer);
+      isRevealingResult = false;
       setAudience(setupAudience);
       setGameMode(setupMode, true);
       setGoalRounds(setupRounds);
@@ -836,6 +915,9 @@
       isMidResult = false;
       endedEarly = false;
 
+      clearTimeout(endRevealTimer);
+      isRevealingResult = false;
+
       const startCash = gameMode === 'monopoly' ? initialCash : 0;
       const inputs = Array.from(document.querySelectorAll('#player-inputs input'));
       players = inputs.map((inp, idx) => ({
@@ -847,7 +929,8 @@
         pos: 0,
         laps: 0,
         score: startCash,
-        passes: 1
+        passes: 1,
+        shares: 0
       }));
 
       currentTurn = 0;
@@ -1160,6 +1243,10 @@
       document.getElementById('turn-indicator').textContent = `${cur.avatar} ${cur.name}님의 차례`;
       if (statusText) {
         document.getElementById('center-status').textContent = statusText;
+      } else if (isFinalRound() && currentTurn === players.length - 1) {
+        document.getElementById('center-status').textContent = '🏁 이번 턴이 마지막 차례입니다! 주사위를 굴려주세요!';
+      } else if (isFinalRound()) {
+        document.getElementById('center-status').textContent = '🔥 마지막 라운드! 주사위를 굴려 최종 순위를 가려요!';
       } else {
         document.getElementById('center-status').textContent = '주사위를 굴려 칸을 이동하세요!';
       }
@@ -1383,6 +1470,7 @@
               primary: true,
               onClick: () => {
                 cur.score += 15;
+                cur.shares += 1;
                 if (!isSame) nextPlayer.score += 15;
                 closeModal('card-modal');
                 finishTurn(false);
@@ -1754,7 +1842,10 @@
         updateDoneLabel();
         doneBtn.onclick = () => {
           players.forEach(p => {
-            if (selectedIds.has(p.id)) p.score += allPlayReward;
+            if (selectedIds.has(p.id)) {
+              p.score += allPlayReward;
+              p.shares += 1;
+            }
           });
           closeModal('card-modal');
           showToast(
@@ -1795,6 +1886,7 @@
             btn.onclick = () => {
               if (cur.score < amt) return;
               cur.score -= amt;
+              cur.shares += 1;
               tileOwners[tileIdx] = { ownerId: cur.id, value: amt };
               renderBoardBadges();
               closeModal('card-modal');
@@ -1812,6 +1904,7 @@
           shareOnlyBtn.textContent = '✅ 투자 없이 나눔만 (+5점)';
           shareOnlyBtn.onclick = () => {
             cur.score += 5;
+            cur.shares += 1;
             closeModal('card-modal');
             finishTurn(false);
           };
@@ -1849,6 +1942,7 @@
               btn.onclick = () => {
                 if (ownerInfo.value + addAmt > 50 || cur.score < addAmt) return;
                 cur.score -= addAmt;
+                cur.shares += 1;
                 ownerInfo.value += addAmt;
                 renderBoardBadges();
                 closeModal('card-modal');
@@ -1867,6 +1961,7 @@
           noUpBtn.textContent = '✅ 증축 없이 나눔 완료 (+5점)';
           noUpBtn.onclick = () => {
             cur.score += 5;
+            cur.shares += 1;
             closeModal('card-modal');
             finishTurn(false);
           };
@@ -1885,6 +1980,7 @@
           recoverBtn.textContent = '✅ 나눔 완료 (+5점 회복)';
           recoverBtn.onclick = () => {
             cur.score += 5;
+            cur.shares += 1;
             closeModal('card-modal');
             showToast(`💪 ${cur.name}님이 나눔 완료로 +5점을 회복했어요!`);
             finishTurn(false);
@@ -1900,6 +1996,7 @@
         doneBtn.textContent = '✅ 나눔 완료! (+10점)';
         doneBtn.onclick = () => {
           cur.score += 10;
+          cur.shares += 1;
           closeModal('card-modal');
           finishTurn(false);
         };
@@ -2082,15 +2179,25 @@
           if (!gameEnded && goalRounds > 0 && currentRound >= goalRounds) {
             gameEnded = true;
             isMoving = false;
+            isRevealingResult = true;
             renderTokens();
             renderPlayerBar();
-            updateCenterPanel('모든 라운드가 종료되었습니다!');
-            showWinModal(false);
+            updateCenterPanel('🎉 모든 라운드 완료! 최종 순위를 집계 중...');
+            showToast('🎉 모든 라운드 완료! 잠시 후 최종 결과를 공개합니다!');
+            clearTimeout(endRevealTimer);
+            endRevealTimer = setTimeout(() => {
+              isRevealingResult = false;
+              updateCenterPanel('모든 라운드가 종료되었습니다!');
+              showWinModal(false);
+            }, 1200);
             return;
           }
           currentTurn = 0;
           currentRound += 1;
           updateGoalBadge();
+          if (isFinalRound()) {
+            showToast('🔥 마지막 라운드입니다! 한 번씩만 더 굴리면 최종 정산!');
+          }
         } else {
           currentTurn = currentTurn + 1;
         }
@@ -2112,19 +2219,56 @@
         showToast('먼저 게임을 시작해 주세요!');
         return;
       }
-      if (isMoving) {
-        showToast('말이 이동 중이거나 이벤트 진행 중일 때는 잠시만 기다려 주세요!');
+      if (isMoving || isRevealingResult) {
+        showToast('말이 이동 중이거나 결과 집계 중일 때는 잠시만 기다려 주세요!');
         return;
       }
       showWinModal(!gameEnded, endedEarly);
     }
 
+    function reserveFinalRound() {
+      if (gameEnded || players.length === 0) return;
+      goalRounds = currentRound;
+      closeModal('win-modal');
+      updateGoalBadge();
+      updateCenterPanel();
+      showToast(`🔔 이번 라운드(${currentRound}라운드)로 마무리합니다! 남은 차례를 마치면 최종 정산!`);
+    }
+
     function endGameNow() {
+      clearTimeout(endRevealTimer);
+      isRevealingResult = false;
       gameEnded = true;
       endedEarly = true;
       isMoving = false;
       updateCenterPanel('게임이 종료되었습니다!');
       showWinModal(false, true);
+    }
+
+    function buildWinAwards() {
+      if (players.length < 2) return [];
+      const pickTop = (getter, minVal = 1) => {
+        const vals = players.map(p => ({ p, v: getter(p) }));
+        const max = Math.max(...vals.map(x => x.v));
+        if (max < minVal) return null;
+        const winners = vals.filter(x => x.v === max).map(x => x.p);
+        return { winners, value: max };
+      };
+
+      const candidates = gameMode === 'monopoly'
+        ? [
+            { icon: '🏰', label: '땅부자', res: pickTop(p => getPlayerLandValue(p.id), 10), fmt: v => `${v}점` },
+            { icon: '💰', label: '현금왕', res: pickTop(p => p.score, 1), fmt: v => `${v}점` },
+            { icon: '💬', label: '나눔왕', res: pickTop(p => p.shares || 0, 1), fmt: v => `${v}회` },
+            { icon: '🏃', label: '완주왕', res: pickTop(p => p.laps || 0, 1), fmt: v => `${v}바퀴` }
+          ]
+        : [
+            { icon: '💬', label: '나눔왕', res: pickTop(p => p.shares || 0, 1), fmt: v => `${v}회` },
+            { icon: '🏃', label: '완주왕', res: pickTop(p => p.laps || 0, 1), fmt: v => `${v}바퀴` },
+            { icon: '🎫', label: '패스 부자', res: pickTop(p => p.passes || 0, 2), fmt: v => `${v}장` }
+          ];
+
+      return candidates.filter(c => c.res).slice(0, 3);
     }
 
     function showWinModal(isMid = false, early = false) {
@@ -2152,11 +2296,44 @@
 
       const winActions = document.getElementById('win-actions');
       const winEndBtn = document.getElementById('win-end-btn');
+      const winFinalRoundBtn = document.getElementById('win-final-round-btn');
+      const winAwardsEl = document.getElementById('win-awards');
       if (winActions) {
         winActions.className = isMid ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2.5';
       }
       if (winEndBtn) {
         winEndBtn.classList.toggle('hidden', !isMid);
+      }
+      if (winFinalRoundBtn) {
+        const canReserve = isMid && (goalRounds === 0 || currentRound < goalRounds);
+        winFinalRoundBtn.classList.toggle('hidden', !canReserve);
+        if (canReserve) {
+          winFinalRoundBtn.textContent = `🔔 이번 ${currentRound}라운드로 마무리하기`;
+        }
+      }
+      if (winAwardsEl) {
+        const awards = !isMid ? buildWinAwards() : [];
+        if (awards.length > 0) {
+          winAwardsEl.classList.remove('hidden');
+          winAwardsEl.innerHTML = `
+            <div class="text-[11px] font-bold text-slate-400 mb-1.5 text-center">✨ 오늘의 특별 타이틀</div>
+            <div class="grid ${awards.length === 1 ? 'grid-cols-1' : awards.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5">
+              ${awards.map(a => {
+                const names = a.res.winners.map(w => `${w.avatar}${escapeHtml(w.name)}`).join(' · ');
+                return `
+                  <div class="px-2.5 py-2 rounded-2xl bg-slate-900/90 border border-amber-400/30 text-center">
+                    <div class="text-[11px] font-black text-amber-300">${a.icon} ${a.label}</div>
+                    <div class="text-[11px] font-bold text-white truncate mt-0.5" title="${names}">${names}</div>
+                    <div class="text-[10px] font-semibold text-slate-400">${a.fmt(a.res.value)}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else {
+          winAwardsEl.classList.add('hidden');
+          winAwardsEl.innerHTML = '';
+        }
       }
 
       const medals = ['🥇', '🥈', '🥉'];
@@ -2209,6 +2386,30 @@
     // =============================================
     // 9. 유틸리티
     // =============================================
+    function openHelpModal() {
+      setHelpTab(gameMode === 'monopoly' ? 'monopoly' : 'summary');
+      openModal('help-modal');
+    }
+
+    function setHelpTab(tab) {
+      const isMonopoly = tab === 'monopoly';
+      const tabSum = document.getElementById('help-tab-summary');
+      const tabMon = document.getElementById('help-tab-monopoly');
+      const panelSum = document.getElementById('help-panel-summary');
+      const panelMon = document.getElementById('help-panel-monopoly');
+      if (!tabSum || !tabMon || !panelSum || !panelMon) return;
+
+      tabSum.className = !isMonopoly
+        ? 'py-2 rounded-xl text-xs sm:text-sm font-black bg-indigo-600 text-white transition'
+        : 'py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-slate-200 transition';
+      tabMon.className = isMonopoly
+        ? 'py-2 rounded-xl text-xs sm:text-sm font-black bg-indigo-600 text-white transition'
+        : 'py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-slate-200 transition';
+
+      panelSum.classList.toggle('hidden', isMonopoly);
+      panelMon.classList.toggle('hidden', !isMonopoly);
+    }
+
     function openModal(id) {
       const m = document.getElementById(id);
       m.classList.remove('hidden');

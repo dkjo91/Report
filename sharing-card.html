@@ -154,9 +154,13 @@
 
   <!-- 하단 컨트롤 버튼 영역 -->
   <footer class="shrink-0 w-full max-w-2xl mx-auto px-4 pb-3 sm:pb-6 pt-1 sm:pt-2">
-    <div class="flex items-center gap-2.5 sm:gap-3">
-      <button onclick="showHistoryModal()" class="shrink-0 py-3.5 sm:py-4 px-3.5 sm:px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-base whitespace-nowrap transition active:scale-95 flex items-center justify-center gap-1.5">
-        <span>📜</span> <span><span class="hidden sm:inline">뽑은 </span>기록 (<span id="history-count">0</span>)</span>
+    <div class="flex items-center gap-2 sm:gap-2.5">
+      <button id="prev-btn" type="button" onclick="showPrevCard()" disabled class="shrink-0 py-3.5 sm:py-4 px-3 sm:px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-base whitespace-nowrap transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1" title="이전 카드 보기 (←)">
+        <span>←</span><span class="hidden sm:inline"> 이전</span>
+      </button>
+
+      <button onclick="showHistoryModal()" class="shrink-0 py-3.5 sm:py-4 px-3 sm:px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-base whitespace-nowrap transition active:scale-95 flex items-center justify-center gap-1.5">
+        <span>📜</span> <span><span class="hidden sm:inline">기록 </span>(<span id="history-count">0</span>)</span>
       </button>
 
       <button onclick="drawRandomCard()" class="flex-1 py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-black text-sm sm:text-lg whitespace-nowrap shadow-lg shadow-indigo-600/30 transition active:scale-95 flex items-center justify-center gap-2">
@@ -195,40 +199,36 @@
 
   <!-- 진행 팁 모달 -->
   <div id="rule-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50" onclick="closeModal('rule-modal')">
-    <div class="bg-slate-800 border border-slate-700 rounded-3xl max-w-md w-full p-6 text-slate-100 shadow-2xl" onclick="event.stopPropagation()">
+    <div class="bg-slate-800 border border-slate-700 rounded-3xl max-w-md w-full p-6 text-slate-100 shadow-2xl max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-black text-white">💡 3~5인 소그룹 진행 꿀팁</h3>
+        <h3 id="rule-modal-title" class="text-lg font-black text-white">💡 소그룹 진행 꿀팁</h3>
         <button onclick="closeModal('rule-modal')" class="w-8 h-8 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
       </div>
-      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
-        <li class="p-3 rounded-2xl bg-slate-900/70">
-          <strong class="text-indigo-400 block mb-1">1. 한 장 뽑아 전원 대답하기</strong>
-          인원이 3~5명이므로 한 명이 대표로 카드를 뽑고, <strong>모인 사람 전원이 같은 질문에 돌아가며 답하는 방식</strong>이 가장 재미있습니다.
-        </li>
-        <li class="p-3 rounded-2xl bg-slate-900/70">
-          <strong class="text-emerald-400 block mb-1">2. 1인 1회 '패스권' 주기</strong>
-          중1부터 고1까지 나이 차가 있으니, 대답하기 곤란한 질문에는 쓸 수 있는 <strong>'패스권'을 1번씩</strong> 주면 부담이 확 줄어듭니다.
-        </li>
-        <li class="p-3 rounded-2xl bg-slate-900/70">
-          <strong class="text-amber-400 block mb-1">3. 선생님 먼저 솔직하게 오픈하기</strong>
-          선생님이 먼저 짧고 진솔하게 1번 타자로 답해주시면 아이들의 말문이 훨씬 쉽게 열립니다.
-        </li>
-      </ul>
-      <button onclick="closeModal('rule-modal')" class="mt-5 w-full py-3 rounded-xl bg-indigo-600 font-bold text-white">확인했어요!</button>
+      <ul id="rule-modal-list" class="space-y-3 text-sm text-slate-300 leading-relaxed"></ul>
+      <p class="mt-3 text-[11px] text-slate-400 text-center">
+        ⌨️ 단축키: <span class="text-slate-200 font-bold">Space / →</span> 다음 카드 · <span class="text-slate-200 font-bold">←</span> 이전 카드
+      </p>
+      <button onclick="closeModal('rule-modal')" class="mt-4 w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white transition">확인했어요!</button>
     </div>
   </div>
 
   <!-- 뽑은 기록 모달 -->
   <div id="history-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50" onclick="closeModal('history-modal')">
-    <div class="bg-slate-800 border border-slate-700 rounded-3xl max-w-lg w-full p-6 text-slate-100 shadow-2xl max-h-[80vh] flex flex-col" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between mb-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-3xl max-w-lg w-full p-6 text-slate-100 shadow-2xl max-h-[82vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-2">
         <h3 class="text-lg font-black text-white">📜 오늘 뽑은 질문 목록</h3>
         <button onclick="closeModal('history-modal')" class="w-8 h-8 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
       </div>
+      <p class="text-xs text-slate-400 mb-3">질문을 터치하면 해당 카드를 다시 화면에 크게 띄울 수 있어요.</p>
       <div id="history-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1 text-sm">
         <p class="text-slate-400 text-center py-8">아직 뽑은 카드가 없습니다.</p>
       </div>
-      <button onclick="closeModal('history-modal')" class="mt-4 w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold text-white">닫기</button>
+      <div class="mt-4 flex gap-2">
+        <button id="copy-history-btn" type="button" onclick="copyHistoryList()" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed font-bold text-sm text-white transition">
+          📋 목록 복사
+        </button>
+        <button onclick="closeModal('history-modal')" class="px-5 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold text-sm text-white transition">닫기</button>
+      </div>
     </div>
   </div>
 
@@ -413,8 +413,11 @@
       document.getElementById('card-footer-label').textContent = isYA ? '나눔카드 · 청년' : '나눔카드 · 청소년';
 
       if (changed) {
+        clearTimeout(flipTimer);
+        isAnimating = false;
         drawnIds = [];
         historyList = [];
+        historyIndex = -1;
         const cardInner = document.getElementById('card-inner');
         cardInner.classList.remove('is-flipped');
         isFlipped = false;
@@ -427,8 +430,12 @@
 
     let currentCategory = 'all';
     let drawnIds = []; // 이미 뽑은 카드 ID 저장 (중복 방지)
-    let historyList = []; // 뽑은 순서대로 기록
+    let historyList = []; // 뽑은 순서대로 기록 (최신순: 0번이 가장 최근)
+    let historyIndex = -1; // 현재 화면에 표시 중인 historyList 인덱스
     let isFlipped = false;
+    let isAnimating = false;
+    let flipTimer = null;
+    let toastTimer = null;
 
     const COLOR_STYLES = {
       amber: {
@@ -469,9 +476,12 @@
       });
 
       // 카드를 다시 뒷면(대기 상태)으로 돌림
+      clearTimeout(flipTimer);
+      isAnimating = false;
       const cardInner = document.getElementById('card-inner');
       cardInner.classList.remove('is-flipped');
       isFlipped = false;
+      historyIndex = -1;
 
       updateCounter();
     }
@@ -494,6 +504,14 @@
       const total = getTotalCategoryCards().length;
       document.getElementById('counter-badge').textContent = `남은 카드: ${available} / ${total}`;
       document.getElementById('history-count').textContent = historyList.length;
+
+      const prevBtn = document.getElementById('prev-btn');
+      if (prevBtn) {
+        const canGoPrev = historyList.length > 0 && (
+          historyIndex === -1 ? historyList.length >= 1 : historyIndex < historyList.length - 1
+        );
+        prevBtn.disabled = !canGoPrev;
+      }
     }
 
     // 카드 본체 클릭 시 동작
@@ -501,8 +519,35 @@
       drawRandomCard();
     }
 
+    function showCardWithFlip(card) {
+      const cardInner = document.getElementById('card-inner');
+      clearTimeout(flipTimer);
+
+      if (isFlipped) {
+        isAnimating = true;
+        cardInner.classList.remove('is-flipped');
+        flipTimer = setTimeout(() => {
+          applyCardData(card);
+          cardInner.classList.add('is-flipped');
+          flipTimer = setTimeout(() => {
+            isAnimating = false;
+          }, 320);
+        }, 260);
+      } else {
+        isAnimating = true;
+        applyCardData(card);
+        cardInner.classList.add('is-flipped');
+        isFlipped = true;
+        flipTimer = setTimeout(() => {
+          isAnimating = false;
+        }, 320);
+      }
+    }
+
     // 랜덤 카드 뽑기 실행
     function drawRandomCard() {
+      if (isAnimating) return;
+
       let available = getAvailableCards();
 
       // 해당 카테고리의 카드를 모두 뽑았을 경우 자동 리필 안내
@@ -519,23 +564,35 @@
 
       drawnIds.push(selected.id);
       historyList.unshift(selected);
+      historyIndex = 0;
 
-      const cardInner = document.getElementById('card-inner');
+      showCardWithFlip(selected);
+      updateCounter();
+    }
 
-      // 이미 앞면이 공개된 상태라면 살짝 뒤집었다가 새 내용으로 플립
-      if (isFlipped) {
-        cardInner.classList.remove('is-flipped');
-        setTimeout(() => {
-          applyCardData(selected);
-          cardInner.classList.add('is-flipped');
-        }, 260);
-      } else {
-        applyCardData(selected);
-        cardInner.classList.add('is-flipped');
-        isFlipped = true;
+    // 이전 카드 다시 보기
+    function showPrevCard() {
+      if (isAnimating || historyList.length === 0) return;
+
+      const nextIdx = historyIndex === -1 ? 0 : historyIndex + 1;
+      if (nextIdx >= historyList.length) {
+        showToast('가장 처음 뽑았던 카드입니다!');
+        return;
       }
 
+      historyIndex = nextIdx;
+      showCardWithFlip(historyList[historyIndex]);
       updateCounter();
+    }
+
+    // 뽑은 기록에서 특정 카드 다시 띄우기
+    function reopenHistoryCard(idx) {
+      if (idx < 0 || idx >= historyList.length) return;
+      historyIndex = idx;
+      closeModal('history-modal');
+      showCardWithFlip(historyList[idx]);
+      updateCounter();
+      showToast(`📜 ${historyList.length - idx}번째 질문을 다시 열었어요!`);
     }
 
     // 선택된 카드 데이터를 화면에 반영
@@ -558,8 +615,14 @@
 
     // 전체 덱 초기화
     function resetDeck() {
+      if (historyList.length > 0 && !confirm(`지금까지 뽑은 질문 기록(${historyList.length}개)을 모두 초기화할까요?`)) {
+        return;
+      }
+      clearTimeout(flipTimer);
+      isAnimating = false;
       drawnIds = [];
       historyList = [];
+      historyIndex = -1;
       const cardInner = document.getElementById('card-inner');
       cardInner.classList.remove('is-flipped');
       isFlipped = false;
@@ -568,7 +631,59 @@
     }
 
     // 모달 제어
+    function renderRuleModal() {
+      const isYA = currentAudience === 'youngAdult';
+      const titleEl = document.getElementById('rule-modal-title');
+      const listEl = document.getElementById('rule-modal-list');
+      if (!titleEl || !listEl) return;
+
+      titleEl.textContent = isYA ? '💡 청년 소그룹 진행 꿀팁' : '💡 청소년 소그룹 진행 꿀팁';
+      const tips = isYA
+        ? [
+            {
+              color: 'text-indigo-400',
+              head: '1. 한 장 뽑아 전원 돌아가며 나누기',
+              body: '한 명이 대표로 카드를 뽑고, <strong>모인 멤버 전원이 같은 질문에 돌아가며 답하는 방식</strong>이 공감대가 가장 잘 쌓입니다.'
+            },
+            {
+              color: 'text-emerald-400',
+              head: '2. 1인 1회 \'패스권\' 정하기',
+              body: '직장·진로·관계 등 민감한 주제가 나올 수 있으니, 대답이 부담스러운 질문에는 쓸 수 있는 <strong>\'패스권\'을 1번씩</strong> 주면 편안해집니다.'
+            },
+            {
+              color: 'text-amber-400',
+              head: '3. 리더가 먼저 짧고 솔직하게 열기',
+              body: '리더나 순장이 먼저 1분 내외로 진솔하게 답해주면, 새가족이나 조용한 지체도 훨씬 편하게 마음을 엽니다.'
+            }
+          ]
+        : [
+            {
+              color: 'text-indigo-400',
+              head: '1. 한 장 뽑아 전원 대답하기',
+              body: '소그룹 인원이 3~5명이라면 한 명이 대표로 카드를 뽑고, <strong>모인 사람 전원이 같은 질문에 돌아가며 답하는 방식</strong>이 가장 재미있습니다.'
+            },
+            {
+              color: 'text-emerald-400',
+              head: '2. 1인 1회 \'패스권\' 주기',
+              body: '학년과 성향이 다양하니, 대답하기 곤란한 질문에는 쓸 수 있는 <strong>\'패스권\'을 1번씩</strong> 주면 부담이 확 줄어듭니다.'
+            },
+            {
+              color: 'text-amber-400',
+              head: '3. 선생님 먼저 솔직하게 오픈하기',
+              body: '선생님이 먼저 짧고 진솔하게 1번 타자로 답해주시면 아이들의 말문이 훨씬 쉽게 열립니다.'
+            }
+          ];
+
+      listEl.innerHTML = tips.map(t => `
+        <li class="p-3 rounded-2xl bg-slate-900/70">
+          <strong class="${t.color} block mb-1">${t.head}</strong>
+          ${t.body}
+        </li>
+      `).join('');
+    }
+
     function openRuleModal() {
+      renderRuleModal();
       const modal = document.getElementById('rule-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -576,17 +691,20 @@
 
     function showHistoryModal() {
       const listEl = document.getElementById('history-list');
+      const copyBtn = document.getElementById('copy-history-btn');
+      if (copyBtn) copyBtn.disabled = historyList.length === 0;
+
       if (historyList.length === 0) {
         listEl.innerHTML = '<p class="text-slate-400 text-center py-8">아직 뽑은 카드가 없습니다.</p>';
       } else {
         listEl.innerHTML = historyList.map((item, idx) => `
-          <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-700/80">
+          <button type="button" onclick="reopenHistoryCard(${idx})" class="w-full text-left p-3.5 rounded-2xl bg-slate-900/80 hover:bg-slate-700/80 border ${idx === historyIndex ? 'border-indigo-400' : 'border-slate-700/80'} transition active:scale-[0.99]">
             <div class="flex items-center justify-between mb-1">
               <span class="text-xs font-bold text-indigo-400">${item.catLabel}</span>
-              <span class="text-xs text-slate-500">${historyList.length - idx}번째 질문</span>
+              <span class="text-xs text-slate-400">${historyList.length - idx}번째 질문 ${idx === historyIndex ? '· 현재 보기' : '↺'}</span>
             </div>
-            <p class="text-slate-100 font-semibold leading-snug">${item.q}</p>
-          </div>
+            <p class="text-slate-100 font-semibold leading-snug break-keep">${item.q}</p>
+          </button>
         `).join('');
       }
 
@@ -595,18 +713,80 @@
       modal.classList.add('flex');
     }
 
+    function copyHistoryList() {
+      if (historyList.length === 0) return;
+      const audLabel = currentAudience === 'youngAdult' ? '청년' : '청소년';
+      const ordered = [...historyList].reverse();
+      const lines = [
+        `[오늘의 나눔카드 · ${audLabel}]`,
+        ...ordered.map((item, idx) => `${idx + 1}. (${item.catLabel}) ${item.q}`)
+      ];
+      const text = lines.join('\n');
+
+      const onSuccess = () => showToast('📋 오늘 뽑은 질문 목록을 복사했어요!');
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          onSuccess();
+        } catch (_) {
+          showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.');
+        }
+        document.body.removeChild(ta);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
     function closeModal(id) {
       const modal = document.getElementById(id);
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
 
+    function isAnyModalOpen() {
+      return ['audience-modal', 'rule-modal', 'history-modal'].some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+    }
+
+    // 키보드 단축키 (Space / → 다음 카드, ← 이전 카드, Esc 모달 닫기)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal('rule-modal');
+        closeModal('history-modal');
+        if (audienceSelected) closeModal('audience-modal');
+        return;
+      }
+      if (isAnyModalOpen()) return;
+      if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+
+      if (e.code === 'Space' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        drawRandomCard();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        showPrevCard();
+      }
+    });
+
     // 토스트 알림
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
       toast.classList.remove('opacity-0');
-      setTimeout(() => {
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
         toast.classList.add('opacity-0');
       }, 2200);
     }
