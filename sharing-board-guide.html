@@ -102,10 +102,10 @@
       <!-- 빠른 목차 -->
       <nav class="no-print mt-5 flex flex-wrap gap-1.5 text-xs font-bold">
         <a href="#setup" class="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">1. 시작 설정</a>
-        <a href="#core" class="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">2. 투자·증축·통행료</a>
+        <a href="#core" class="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">2. 투자·인수·독점</a>
         <a href="#pass" class="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">3. 패스권·대체 미션</a>
-        <a href="#debt" class="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">4. 마이너스 4단계</a>
-        <a href="#tiles" class="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">5. 특수 칸·찬스 10종</a>
+        <a href="#debt" class="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">4. 저금통·마이너스</a>
+        <a href="#tiles" class="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">5. 특수 칸·찬스 14종</a>
         <a href="#tips" class="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">6. 진행자 팁</a>
       </nav>
     </section>
@@ -160,8 +160,8 @@
           <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300 print-muted leading-relaxed">
             <li>• <strong>플레이어 카드:</strong> <strong class="text-amber-300 print-amber">총자산</strong> (<span class="text-slate-200 print-muted">💰현금 · 🚩땅 투자금</span>)과 🎫패스권 수가 표시됩니다.</li>
             <li>• <strong>마이너스 현금:</strong> 현금이 0점 미만이면 <strong class="text-rose-400 print-rose">빨간색</strong>으로 강조됩니다.</li>
-            <li>• <strong>내 소유 칸 표시:</strong> 보드 칸 테두리가 주인 색으로 바뀌고, 우측 상단에 <code class="px-1.5 py-0.5 rounded bg-slate-800 print-badge text-xs">🐶20</code>처럼 주인 아바타와 투자금이 뜹니다.</li>
-            <li>• <strong>칸 눌러보기:</strong> 보드의 아무 칸이나 터치하면 주인·투자금·머문 사람을 확인할 수 있어요.</li>
+            <li>• <strong>내 소유 칸 표시:</strong> 보드 칸 테두리가 주인 색으로 바뀌고, 우측 상단에 <code class="px-1.5 py-0.5 rounded bg-slate-800 print-badge text-xs">🐶20</code>(독점 시 <code class="px-1.5 py-0.5 rounded bg-slate-800 print-badge text-xs">🔥🐶20</code>, 랜드마크는 황금 <code class="px-1.5 py-0.5 rounded bg-slate-800 print-badge text-xs">🏰🐶50</code>)이 뜹니다.</li>
+            <li>• <strong>칸 눌러보기:</strong> 보드의 아무 칸이나 터치하면 주인·투자금·🏰랜드마크·🔥독점 통행료·머문 사람과 🎁보너스 칸의 <strong>🏦 나눔저금통 적립액</strong>을 바로 확인할 수 있어요.</li>
           </ul>
         </div>
       </div>
@@ -176,7 +176,7 @@
     <section id="core" class="print-card rounded-3xl bg-slate-800 border border-slate-700 p-6 space-y-4">
       <div class="flex items-center gap-2.5">
         <span class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-sm font-black text-amber-300 print-amber">2</span>
-        <h2 class="text-lg sm:text-xl font-black text-white">핵심 규칙: 투자 · 증축 · 통행료 방어</h2>
+        <h2 class="text-lg sm:text-xl font-black text-white">핵심 규칙: 투자 · 증축 · 인수 · 독점</h2>
       </div>
       <p class="text-xs sm:text-sm text-slate-300 print-muted">
         보드 32칸 중 <strong class="text-white print-accent">일반 질문 칸 24칸</strong>(⚖️밸런스 · 🎒학교/💼직장 · 🙏신앙 · 💛감사)에만 땅을 소유할 수 있습니다.
@@ -202,13 +202,14 @@
         <div class="print-subcard rounded-2xl bg-slate-900/70 border border-amber-500/40 p-4 flex flex-col gap-2">
           <div class="flex items-center justify-between">
             <span class="text-sm font-black text-amber-300 print-amber">🏗️ 내 소유 칸 재방문</span>
-            <span class="print-badge px-2 py-0.5 rounded-full bg-amber-500/20 text-[11px] font-bold text-amber-200">최대 50점</span>
+            <span class="print-badge px-2 py-0.5 rounded-full bg-amber-500/20 text-[11px] font-bold text-amber-200">50점=랜드마크</span>
           </div>
           <p class="text-xs sm:text-sm text-slate-300 print-muted leading-relaxed">
             이미 내가 가진 칸에 다시 도착하면 건물을 더 올릴 수 있어요.
           </p>
           <ul class="text-xs text-slate-300 print-muted space-y-1 mt-auto">
-            <li>• <strong>추가 증축:</strong> <strong class="text-white print-amber">+10점</strong> 또는 <strong class="text-white print-amber">+20점</strong> 증축 (칸당 최대 <strong class="text-amber-300 print-amber">50점</strong>)</li>
+            <li>• <strong>추가 증축:</strong> <strong class="text-white print-amber">+10점</strong> 또는 <strong class="text-white print-amber">+20점</strong> 증축 (최대 <strong class="text-amber-300 print-amber">50점</strong>)</li>
+            <li>• <strong>🏰 랜드마크 완성:</strong> 50점에 도달하면 황금 랜드마크가 되어 <strong class="text-amber-300 print-amber">인수 불가</strong>로 보호됩니다!</li>
             <li>• <strong>증축 없이 나눔만:</strong> 추가 투자 없이 현금 <strong class="text-emerald-400 print-emerald">+5점</strong> 획득</li>
           </ul>
         </div>
@@ -217,17 +218,24 @@
         <div class="print-subcard rounded-2xl bg-slate-900/70 border border-rose-500/40 p-4 flex flex-col gap-2">
           <div class="flex items-center justify-between">
             <span class="text-sm font-black text-rose-300 print-rose">💸 남의 소유 칸 도착</span>
-            <span class="print-badge px-2 py-0.5 rounded-full bg-rose-500/20 text-[11px] font-bold text-rose-200">통행료 방어</span>
+            <span class="print-badge px-2 py-0.5 rounded-full bg-rose-500/20 text-[11px] font-bold text-rose-200">방어 · 인수</span>
           </div>
           <p class="text-xs sm:text-sm text-slate-300 print-muted leading-relaxed">
-            도착 즉시 그 칸의 <strong>투자금만큼 통행료</strong>가 주인에게 자동 이동합니다. (마이너스 허용)
+            도착 즉시 <strong>통행료(투자금 + 독점 시 10점)</strong>가 주인에게 자동 이동합니다. (마이너스 허용)
           </p>
           <ul class="text-xs text-slate-300 print-muted space-y-1 mt-auto">
             <li>• <strong>질문 답변 시:</strong> 현금 <strong class="text-emerald-400 print-emerald">+5점 회복</strong> (통행료 방어!)</li>
+            <li>• <strong>🤝 땅 인수하기:</strong> 랜드마크(50점)가 아니라면 질문 답변 후 <strong class="text-amber-300 print-amber">원금+10점</strong>으로 소유권 인수! (원금은 주인에게, 수수료 10점은 🏦저금통 적립)</li>
             <li>• <strong>패스권 사용 시:</strong> 방금 낸 <strong class="text-amber-300 print-amber">통행료 전액 면제</strong></li>
-            <li>• <strong>넘어가기:</strong> 회복 없이 턴 종료</li>
           </ul>
         </div>
+      </div>
+
+      <!-- 카테고리 독점 보너스 안내 -->
+      <div class="print-subcard p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/35 text-xs sm:text-sm text-amber-100 print-muted">
+        <strong class="text-amber-300 print-amber">🔥 카테고리 독점 보너스:</strong>
+        같은 주제(⚖️밸런스 · 🎒학교/💼직장 · 🙏신앙 · 💛감사) 땅을 <strong>3칸 이상</strong> 소유하면 해당 주제 칸의 통행료가 자동으로 <strong>+10점</strong> 올라갑니다!
+        (인수나 매각으로 2칸 이하가 되면 자동 해제)
       </div>
 
       <!-- 점수 흐름 요약표 -->
@@ -254,17 +262,22 @@
             <tr>
               <td class="py-2.5 pr-3 font-bold">내 소유 칸</td>
               <td class="py-2.5 px-3">나눔 완료 + 10/20점 증축</td>
-              <td class="py-2.5 pl-3">현금 -증축금, 내 땅 +증축금 (최대 50점)</td>
+              <td class="py-2.5 pl-3">현금 -증축금, 내 땅 +증축금 (50점 달성 시 <strong class="text-amber-300 print-amber">🏰랜드마크·인수 불가</strong>)</td>
             </tr>
             <tr>
               <td class="py-2.5 pr-3 font-bold">남의 소유 칸</td>
               <td class="py-2.5 px-3">도착 후 질문 답변 (통행료 방어)</td>
-              <td class="py-2.5 pl-3">주인에게 통행료 지불 후 <strong class="text-emerald-400 print-emerald">현금 +5점 회복</strong></td>
+              <td class="py-2.5 pl-3">주인에게 통행료 지불(독점 시 +10) 후 <strong class="text-emerald-400 print-emerald">현금 +5점 회복</strong></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-bold">남의 소유 칸 (인수)</td>
+              <td class="py-2.5 px-3">나눔 완료 + 땅 인수 (50점 랜드마크 제외)</td>
+              <td class="py-2.5 pl-3">현금 -(원금+10점) → 주인 원금 회수 + 🏦저금통 +10점, <strong class="text-amber-300 print-amber">내 땅 확보</strong></td>
             </tr>
             <tr>
               <td class="py-2.5 pr-3 font-bold">출발점 통과</td>
               <td class="py-2.5 px-3">한 바퀴 완주 시 자동 지급</td>
-              <td class="py-2.5 pl-3"><strong class="text-amber-300 print-amber">월급 +30점</strong> (현금 마이너스면 이자 10점 차감 → <strong>+20점</strong>)</td>
+              <td class="py-2.5 pl-3"><strong class="text-amber-300 print-amber">월급 +30점</strong> (현금 마이너스면 이자 10점 🏦저금통 적립 → <strong>+20점</strong>)</td>
             </tr>
           </tbody>
         </table>
@@ -283,7 +296,7 @@
           <h3 class="text-sm font-black text-amber-300 print-amber">🎫 패스권 사용 효과</h3>
           <ul class="text-xs sm:text-sm text-slate-300 print-muted space-y-1.5 leading-relaxed">
             <li>• <strong>빈 칸 · 내 칸에서 사용:</strong> 질문에 답하지 않고 바로 <strong class="text-emerald-400 print-emerald">+5점</strong>을 받습니다.</li>
-            <li>• <strong>남의 칸에서 사용:</strong> 방금 낸 <strong class="text-amber-300 print-amber">통행료를 전액 면제</strong>받습니다! (본인 환급 · 주인 차감)</li>
+            <li>• <strong>남의 칸에서 사용:</strong> 방금 낸 <strong class="text-amber-300 print-amber">통행료(🔥독점 보너스 포함)를 전액 면제</strong>받습니다! (본인 환급 · 주인 차감)</li>
             <li>• <strong>주의:</strong> 남의 칸에 도착하기 <em>이전</em>부터 현금이 마이너스였다면 패스권이 잠겨 사용할 수 없습니다.</li>
             <li>• <strong>추가 획득:</strong> 🎁보너스 칸이나 ⚡찬스 카드로 패스권을 더 모을 수 있어요.</li>
           </ul>
@@ -304,7 +317,12 @@
     <section id="debt" class="print-card rounded-3xl bg-slate-800 border border-rose-500/40 p-6 space-y-4">
       <div class="flex items-center gap-2.5">
         <span class="w-8 h-8 rounded-xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-sm font-black text-rose-300 print-rose">4</span>
-        <h2 class="text-lg sm:text-xl font-black text-white">마이너스 4단계 페널티 &amp; 따뜻한 구제 시스템</h2>
+        <h2 class="text-lg sm:text-xl font-black text-white">공용 나눔저금통 &amp; 마이너스 4단계 안전장치</h2>
+      </div>
+      <div class="print-subcard p-4 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-xs sm:text-sm text-amber-100 print-muted leading-relaxed">
+        <strong class="text-amber-300 print-amber">🏦 공용 나눔저금통 (사회복지기금):</strong>
+        마이너스 월급 이자(<strong>10점</strong>), 땅 인수 수수료(<strong>10점</strong>), 나눔 재산세 찬스(땅당 <strong>5점</strong>)가 모두 보드 중앙의 공용 저금통에 차곡차곡 쌓입니다.
+        <strong>🎁 보너스 칸</strong>에 도착한 플레이어가 기본 보상(+15점, 패스권 +1)과 함께 <strong>저금통 전액을 잭팟으로 수령</strong>합니다!
       </div>
       <p class="text-xs sm:text-sm text-slate-300 print-muted leading-relaxed">
         통행료가 커서 현금이 마이너스가 되어도 <strong class="text-white print-rose">게임에서 탈락하지 않습니다!</strong> 대신 아래 4단계 안전장치가 순서대로 작동합니다.
@@ -323,7 +341,7 @@
           <div class="text-xs font-black text-rose-300 print-rose">2단계 · 현금 &lt; 0점 + 출발점 통과</div>
           <div class="text-sm font-extrabold text-white">💸 월급 이자 10점 차감</div>
           <p class="text-xs text-slate-300 print-muted leading-relaxed">
-            출발점을 통과할 때 기본 월급 30점에서 이자 10점이 빠져 <strong>+20점</strong>만 받습니다.
+            출발점을 통과할 때 기본 월급 30점에서 이자 10점이 빠져 <strong>+20점</strong>만 받으며, 차감된 이자 10점은 <strong>🏦 공용 나눔저금통</strong>에 쌓입니다.
           </p>
         </div>
 
@@ -345,11 +363,11 @@
       </div>
     </section>
 
-    <!-- 5. 특수 칸 & 찬스 카드 10종 -->
+    <!-- 5. 특수 칸 & 찬스 카드 14종 -->
     <section id="tiles" class="print-card rounded-3xl bg-slate-800 border border-slate-700 p-6 space-y-5">
       <div class="flex items-center gap-2.5">
         <span class="w-8 h-8 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-sm font-black text-cyan-300 print-accent">5</span>
-        <h2 class="text-lg sm:text-xl font-black text-white">특수 칸 안내 &amp; 찬스 카드 10종</h2>
+        <h2 class="text-lg sm:text-xl font-black text-white">특수 칸 안내 &amp; 찬스 카드 14종</h2>
       </div>
 
       <!-- 특수 칸 5종 -->
@@ -357,7 +375,7 @@
         <div class="print-subcard p-3.5 rounded-2xl bg-slate-900/70 border border-amber-400/30">
           <div class="font-black text-amber-300 print-amber mb-1">🏁 출발점 (1칸)</div>
           <p class="text-slate-300 print-muted text-xs leading-relaxed">
-            통과 시 월급 <strong>+30점</strong> (빚 있으면 +20점). 정확히 도착하면 오늘 기분·소감 한 단어 말하고 <strong>+10점</strong>!
+            통과 시 월급 <strong>+30점</strong> (빚 있으면 이자 10점 🏦저금통 적립 → <strong>+20점</strong>). 정확히 도착하면 오늘 기분·소감 한 단어 말하고 <strong>+10점</strong>!
           </p>
         </div>
         <div class="print-subcard p-3.5 rounded-2xl bg-slate-900/70 border border-fuchsia-400/30">
@@ -369,7 +387,7 @@
         <div class="print-subcard p-3.5 rounded-2xl bg-slate-900/70 border border-cyan-400/30">
           <div class="font-black text-cyan-300 print-emerald mb-1">🎁 보너스 (1칸)</div>
           <p class="text-slate-300 print-muted text-xs leading-relaxed">
-            도착만 해도 현금 <strong>+15점</strong>과 <strong>패스권 +1장</strong>을 한 번에 받습니다.
+            도착하면 현금 <strong>+15점</strong>, <strong>패스권 +1장</strong>과 함께 쌓여 있던 <strong>🏦 나눔저금통 전액</strong>을 잭팟으로 수령합니다!
           </p>
         </div>
         <div class="print-subcard p-3.5 rounded-2xl bg-slate-900/70 border border-pink-400/30">
@@ -381,14 +399,14 @@
         <div class="print-subcard p-3.5 rounded-2xl bg-slate-900/70 border border-yellow-400/30 sm:col-span-2">
           <div class="font-black text-yellow-300 print-amber mb-1">⚡ 찬스 (3칸)</div>
           <p class="text-slate-300 print-muted text-xs leading-relaxed">
-            아래 10가지 랜덤 이벤트 중 하나가 뽑힙니다. 행동 미션은 부담스러우면 0점으로 건너뛸 수 있어요.
+            기본 10종 + 부루마블 전용 4종(재산세 · 무료 증축 · 반값 인수 · 자유 비행), 총 14가지 랜덤 이벤트 중 하나가 뽑힙니다.
           </p>
         </div>
       </div>
 
-      <!-- 찬스 카드 10종 리스트 -->
+      <!-- 찬스 카드 14종 리스트 -->
       <div>
-        <h3 class="text-sm font-black text-yellow-300 print-amber mb-2.5">⚡ 찬스 카드 전체 목록 (10종)</h3>
+        <h3 class="text-sm font-black text-yellow-300 print-amber mb-2.5">⚡ 찬스 카드 전체 목록 (기본 10종 + 부루마블 전용 4종)</h3>
         <div class="grid sm:grid-cols-2 gap-2 text-xs">
           <div class="print-subcard px-3.5 py-2.5 rounded-xl bg-slate-900/60 border border-slate-700/70 flex items-center justify-between gap-2">
             <span><strong>#1 🎲 주사위 한 번 더!</strong></span>
@@ -430,6 +448,31 @@
             <span><strong>#10 🍔 간식 텔레파시 외치기!</strong></span>
             <span class="text-emerald-300 print-emerald font-bold whitespace-nowrap">일치 2명+ 각 +10점</span>
           </div>
+          <div class="print-subcard px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-400/40 flex items-center justify-between gap-2">
+            <span><strong>#11 🏛️ 나눔 재산세</strong> <span class="text-[10px] text-amber-300">(부루마블)</span></span>
+            <span class="text-rose-300 print-rose font-bold whitespace-nowrap">땅당 -5점→저금통 (0칸 +10)</span>
+          </div>
+          <div class="print-subcard px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-400/40 flex items-center justify-between gap-2">
+            <span><strong>#12 🏗️ 무료 증축 찬스!</strong> <span class="text-[10px] text-amber-300">(부루마블)</span></span>
+            <span class="text-amber-300 print-amber font-bold whitespace-nowrap">내 땅 1곳 +10점 (없으면 +15)</span>
+          </div>
+          <div class="print-subcard px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-400/40 flex items-center justify-between gap-2">
+            <span><strong>#13 🤝 반값 인수 찬스!</strong> <span class="text-[10px] text-amber-300">(부루마블)</span></span>
+            <span class="text-amber-300 print-amber font-bold whitespace-nowrap">남의 땅 반값 인수 (패스 +15)</span>
+          </div>
+          <div class="print-subcard px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-400/40 flex items-center justify-between gap-2">
+            <span><strong>#14 ✈️ 자유 비행!</strong> <span class="text-[10px] text-amber-300">(부루마블)</span></span>
+            <span class="text-cyan-300 print-accent font-bold whitespace-nowrap">원하는 칸 선택 즉시 이동</span>
+          </div>
+        </div>
+
+        <!-- 부루마블 전용 찬스 4종 상세 -->
+        <div class="mt-3 print-subcard p-4 rounded-2xl bg-amber-500/10 border border-amber-400/35 text-xs text-slate-200 print-muted space-y-1.5 leading-relaxed">
+          <div class="font-extrabold text-amber-300 print-amber mb-1">🏰 부루마블 전용 찬스 4종 세부 규칙</div>
+          <p>• <strong>#11 나눔 재산세:</strong> 보유 땅 1칸당 5점을 🏦나눔저금통에 기부합니다. 보유 땅이 0칸이면 세금이 면제되고 응원 지원금 <strong>+10점</strong>을 받아요.</p>
+          <p>• <strong>#12 무료 증축 찬스:</strong> 내 땅(50점 미만) 중 1곳을 골라 무료로 +10점 증축하며, 50점에 도달하면 바로 <strong>🏰랜드마크</strong>가 됩니다. (증축할 땅이 없으면 현금 +15점)</p>
+          <p>• <strong>#13 반값 인수 찬스:</strong> 랜드마크(50점)를 제외한 남의 땅 1곳을 원금의 절반 가격으로 바로 인수합니다. 나머지 절반은 은행이 지원해 기존 주인도 원금 100%를 돌려받아요! (인수하지 않거나 대상이 없으면 +15점)</p>
+          <p>• <strong>#14 자유 비행:</strong> 보드판에서 원하는 칸을 직접 눌러 즉시 이동합니다. 이동 경로에 출발점을 지나가거나 출발점에 도착하면 월급(+30점 / 빚 있으면 +20점)도 정상 지급됩니다!</p>
         </div>
       </div>
     </section>
@@ -455,8 +498,8 @@
           <h3 class="font-extrabold text-amber-300 print-amber">🧠 알면 재밌는 전략 포인트</h3>
           <ul class="space-y-1.5 text-slate-300 print-muted leading-relaxed">
             <li>• <strong>초반 투자 vs 현금 보유:</strong> 현금을 너무 다 쓰면 남의 칸을 밟았을 때 바로 마이너스가 되어 패스권이 잠길 수 있어요.</li>
-            <li>• <strong>패스권은 비싼 칸에 아껴두기:</strong> 30~50점짜리 남의 칸에 걸렸을 때 패스권을 쓰면 통행료를 전액 방어할 수 있습니다!</li>
-            <li>• <strong>질문 답변이 최고의 방어:</strong> 남의 칸에 걸려도 질문에 답하면 무조건 +5점을 회복하므로 꾸준히 나누는 게 유리해요.</li>
+            <li>• <strong>랜드마크 방어 vs 인수 타이밍:</strong> 핵심 칸을 50점 🏰랜드마크로 올려두면 인수 불가! 반대로 상대가 같은 주제 3칸 🔥독점을 노릴 땐 인수로 끊어내는 재미가 쏠쏠해요.</li>
+            <li>• <strong>자유 비행으로 🎁보너스 저금통 노리기:</strong> 🏦나눔저금통이 크게 쌓였을 때 자유 비행 찬스가 나오면 보너스 칸으로 바로 날아가 대역전할 수 있어요!</li>
           </ul>
         </div>
       </div>
@@ -465,7 +508,7 @@
       <div class="print-subcard p-4 rounded-2xl bg-slate-900/50 border border-slate-700/70 text-xs text-slate-300 print-muted">
         <strong class="text-slate-100 print-accent">💡 참고 — 라운드 고정제와의 차이:</strong>
         <strong>라운드 고정제</strong>는 0점에서 시작해 질문·전원답변 <strong>+10점</strong>, 출발점 통과 <strong>+30점</strong>으로 단순하게 점수를 모으는 모드이고,
-        <strong>부루마블 투자 모드</strong>는 초기 현금으로 땅 투자·증축·통행료·매각·구제 미션까지 함께 즐기는 전략 모드입니다.
+        <strong>부루마블 투자 모드</strong>는 초기 현금으로 땅 투자·증축(50점 랜드마크)·인수·카테고리 독점·공용 나눔저금통·전용 찬스 4종·매각·구제 미션까지 함께 즐기는 전략 모드입니다.
       </div>
     </section>
 
